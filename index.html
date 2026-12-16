@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Моите финанси</title>
 <meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Финанси">
+<meta name="theme-color" content="#6a4ce2">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
@@ -225,7 +232,7 @@ tr.edt{cursor:pointer} tr.edt:hover td{background:var(--surface-2)}
 .pbar{position:relative;height:12px;border-radius:999px;background:var(--surface-2);overflow:hidden}
 .pbar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px}
 @media(max-width:640px){.brow{grid-template-columns:auto minmax(0,1fr) 100px}.brow .dlt{grid-column:2/-1}.pvr{grid-template-columns:minmax(0,1fr) 80px 90px}.pvr .pbar,.pvr .hs{display:none}.bsum{grid-template-columns:1fr}}
-body.nodata nav.tabs,body.nodata section,body.nodata .fab,body.nodata #perCtrl>:not(#btnCfg):not(#syncPill){display:none!important}
+body.nodata nav.tabs,body.nodata section,body.nodata .fab,body.nodata #perCtrl>:not(#btnCfg):not(#syncPill):not(#btnTheme){display:none!important}
 .tchips{display:flex;flex-wrap:wrap;gap:6px}
 .tchip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
 .tchip.on{border-color:var(--accent);background:var(--accent);color:#fff}
@@ -256,20 +263,27 @@ body.nodata nav.tabs,body.nodata section,body.nodata .fab,body.nodata #perCtrl>:
     <div class="ctrl" id="perCtrl">
       <select id="selY" aria-label="Година"></select>
       <select id="selM" aria-label="Месец"></select>
-      <label class="toggle" title="Скрива еднократни движения като кредит и извънредни разходи"><input type="checkbox" id="chkX" checked> Без еднократни</label>
+      <label class="toggle" title="Скрива извънредните движения, напр. кредит или голям еднократен разход"><input type="checkbox" id="chkX" checked> Без извънредни</label>
       <span class="pill" id="syncPill" style="padding:6px 10px;font-size:12px">🔌 няма връзка</span>
       <button class="btn" id="btnImp">📥 Импорт</button>
+      <button class="btn" id="btnTheme" title="Светла / тъмна тема">🌓</button>
       <button class="btn" id="btnCfg" title="Връзка с Google Таблицата">⚙️</button>
       <input type="file" id="fileImp" accept=".xlsx,.xls,.csv" class="hidden">
     </div>
   </header>
   <div class="card hidden" id="setup" style="margin-bottom:16px;border:2px solid var(--accent)">
-    <h2>🔗 Връзка с Google Таблицата</h2>
-    <p class="sub">Постави адреса на уеб приложението от Apps Script и паролата, която си написал в скрипта. Пазят се само в този браузър — на всяко устройство се въвеждат веднъж.</p>
-    <div class="frm"><label>Адрес на скрипта<input class="inp" id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec"></label>
+    <div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0" id="cfgTitle">🔗 Връзка с Google Таблицата</h2><button class="btn" id="cfgClose" style="margin-left:auto;padding:4px 10px" aria-label="Затвори">✕</button></div>
+    <div id="cfgOn" class="hidden" style="margin-top:10px">
+      <p class="sub" style="margin-bottom:10px">✅ Свързано. Всяка промяна се записва автоматично. Връзката се помни в този браузър — не трябва да правиш нищо.</p>
+      <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div id="cfgQR" style="background:#fff;padding:10px;border-radius:12px;line-height:0"></div>
+        <div style="max-width:420px"><b>📱 Отвори на телефона</b><p class="note" style="margin:6px 0 0">Сканирай кода с камерата на телефона. Сайтът се отваря с попълнен адрес на скрипта — въвеждаш само паролата. После го добави към началния екран.</p></div></div>
+      <details style="margin-top:12px"><summary class="note" style="cursor:pointer">Смяна на адреса или паролата</summary><div style="height:8px"></div></details>
+    </div>
+    <p class="sub" id="cfgIntro" style="margin-top:6px">Постави адреса на уеб приложението от Apps Script и паролата, която си написал в скрипта. Помнят се в този браузър — на всяко устройство се въвеждат само веднъж.</p>
+    <div class="frm" id="cfgForm"><label>Адрес на скрипта<input class="inp" id="cfgUrl" placeholder="https://script.google.com/macros/s/…/exec"></label>
       <label>Парола<input class="inp" id="cfgKey" type="password" autocomplete="off"></label></div>
     <div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap"><span class="note" id="setupErr" style="color:var(--bad)"></span>
-      <button class="btn" id="cfgOff" style="margin-left:auto">Прекъсни връзката</button><button class="btn primary" id="cfgSave">Свържи</button></div>
+      <button class="btn primary" id="cfgSave" style="margin-left:auto">Свържи</button></div>
   </div>
   <nav class="tabs" id="tabs">
     <button data-t="ov" class="on">🏠 Табло</button>
@@ -426,10 +440,10 @@ body.nodata nav.tabs,body.nodata section,body.nodata .fab,body.nodata #perCtrl>:
         <div id="aTplNew" class="hidden" style="display:flex;gap:6px;margin-top:8px"><input class="inp" id="aTplName" placeholder="Име на новия шаблон" style="flex:1"><button type="button" class="btn primary" id="aTplOk">Добави</button></div></div>
       <label>Бележка<input class="inp" id="aNote" list="noteList" placeholder="напр. Лидл"></label>
       <datalist id="noteList"></datalist>
-      <label>Дата<input class="inp" id="aDate" type="datetime-local"></label>
+      <label>Дата<input class="inp" id="aDate" type="date"></label>
     </div>
     <label class="rpt" id="repRow"><input type="checkbox" id="aRep"> 🔁 Повтаря се всеки месец <span class="note" id="aRepHint" style="font-weight:500"></span></label>
-    <label class="rpt"><input type="checkbox" id="aX"> ⚡ Еднократно <span class="note" style="font-weight:500">— скрива се с „Без еднократни“</span></label>
+    <label class="rpt"><input type="checkbox" id="aX"> ⚡ Извънреден <span class="note" style="font-weight:500">— скрива се с „Без извънредни“</span></label>
     <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end">
       <button class="btn danger hidden" id="addDel" style="margin-right:auto">🗑 Изтрий</button>
       <button class="btn" id="addMore">Запази и още един</button>
@@ -477,10 +491,10 @@ let EDITS = {};          // changes to records from the Wallet export: id -> fie
 let BUD = null;          // sub-budgets: {items:{g:{amt,start,init,on}}, sample}
 let BASEV = null;
 let PLAN = null;         // {cur:{inc,exp}, saved:{inc,exp}}
-const INC_LINES=[["salary","💼","Заплата"],["vouchers","🎫","Ваучери"],["oth","➕","Други приходи"]];
+const INC_LINES=[["salary","💼","Заплата 1"],["salary2","💼","Заплата 2"],["vouchers","🎫","Ваучери"],["oth","➕","Други приходи"]];
 const BLINES=[["car",["car"]],["util",["util"]],["pocket",["pocket"]],["alex",["alex"]],["food",["food","supplies"]],["smoke",["smoke"]],["home",["home"]],["other",["other"]],["health",["health"]]];
 const bName = k=> k==="food"?"05. Храни и консумативи":GROUPS[k].n;
-const incLine = r=> r.c==="Заплата, фактуриране"?"salary":(r.c==="Чекове, купони, ваучери"?"vouchers":"oth");
+const incLine = r=> /заплата 2/i.test(r.c)?"salary2":(/заплат/i.test(r.c)?"salary":(/ваучер|чекове|купон/i.test(r.c)?"vouchers":"oth"));
 function defaultPlan(){ const p={inc:{salary:4025,vouchers:205,oth:0},exp:{car:270,util:230,pocket:460,alex:250,food:1000,smoke:170,home:1160,other:690,health:0}}; return {cur:JSON.parse(JSON.stringify(p)),saved:p,tr:[]}; }
 const bKey = g=> g==="supplies"?"food":g;
 function limitFor(k,ymS){ // monthly limit of budget line k in month "YYYY-MM", incl. one-month transfers
@@ -568,17 +582,40 @@ async function initStore(){
   }catch(e){ storeMode="none"; setSync("off"); showSetup(true,"Няма връзка с Google Таблицата: "+e.message); setNote(); }
 }
 function showSetup(on,msg){
-  document.body.classList.toggle("nodata",storeMode!=="sheets");
+  const ok=storeMode==="sheets";
+  document.body.classList.toggle("nodata",!ok);
   $("#setup").classList.toggle("hidden",!on); $("#setupErr").textContent=msg||"";
-  if(on){ $("#cfgUrl").value=CFG.url; $("#cfgKey").value=CFG.key; }
+  $("#cfgOn").classList.toggle("hidden",!ok); $("#cfgClose").classList.toggle("hidden",!ok);
+  $("#cfgTitle").textContent=ok?"⚙️ Връзка с Google Таблицата":"🔗 Връзка с Google Таблицата";
+  // when connected, the address/password form sits inside "Смяна на адреса или паролата"
+  const det=$("#cfgOn details"), form=$("#cfgForm"), foot=$("#cfgSave").parentElement, intro=$("#cfgIntro");
+  if(ok){ det.appendChild(form); det.appendChild(foot); intro.classList.add("hidden"); }
+  else { $("#setup").appendChild(intro); $("#setup").appendChild(form); $("#setup").appendChild(foot); intro.classList.remove("hidden"); }
+  if(on){ $("#cfgUrl").value=CFG.url; $("#cfgKey").value=CFG.key; if(ok) drawQR(); else if(CFG.url&&!CFG.key) setTimeout(()=>$("#cfgKey").focus(),50); }
 }
 $("#cfgSave").onclick=()=>{ const u=$("#cfgUrl").value.trim(), k=$("#cfgKey").value.trim();
   if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)){ $("#setupErr").textContent="Адресът трябва да започва с https://script.google.com/"; return; }
   if(!k){ $("#setupErr").textContent="Въведи паролата от скрипта."; return; }
   try{ localStorage.setItem("mf_api_url",u); localStorage.setItem("mf_api_key",k); }catch(e){}
   $("#setupErr").textContent="Свързвам…"; initStore(); };
+const THEMES=[["","🌓","като устройството"],["light","☀️","светла"],["dark","🌙","тъмна"]];
+function applyTheme(t){ if(t) document.documentElement.dataset.theme=t; else delete document.documentElement.dataset.theme;
+  const th=THEMES.find(x=>x[0]===(t||""))||THEMES[0]; $("#btnTheme").textContent=th[1]; $("#btnTheme").title="Тема: "+th[2]; }
+applyTheme((()=>{ try{ return localStorage.getItem("mf_theme")||""; }catch(e){ return ""; } })());
+$("#btnTheme").onclick=()=>{ const cur=document.documentElement.dataset.theme||""; const i=(THEMES.findIndex(x=>x[0]===cur)+1)%THEMES.length;
+  try{ localStorage.setItem("mf_theme",THEMES[i][0]); }catch(e){} applyTheme(THEMES[i][0]); toast(THEMES[i][1]+" Тема: "+THEMES[i][2]); render(); };
 $("#btnCfg").onclick=()=>showSetup($("#setup").classList.contains("hidden"));
-$("#cfgOff").onclick=()=>{ try{ localStorage.removeItem("mf_api_url"); localStorage.removeItem("mf_api_key"); }catch(e){} location.reload(); };
+$("#cfgClose").onclick=()=>showSetup(false);
+function drawQR(){
+  const box=$("#cfgQR"); if(!CFG.url) return;
+  const link=location.origin+location.pathname+"#s="+encodeURIComponent(CFG.url);
+  const go=()=>{ box.innerHTML=""; try{ new QRCode(box,{text:link,width:170,height:170,correctLevel:QRCode.CorrectLevel.M}); }catch(e){} };
+  if(window.QRCode) go(); else { const sc=document.createElement("script"); sc.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"; sc.onload=go; document.head.appendChild(sc); }
+}
+// a link from the QR code carries the script address in #s=…
+(function(){ const m=location.hash.match(/^#s=(.+)$/); if(!m) return;
+  try{ const u=decodeURIComponent(m[1]); if(/^https:\/\/script\.google(usercontent)?\.com\//.test(u)) localStorage.setItem("mf_api_url",u); }catch(e){}
+  history.replaceState(null,"",location.pathname); })();
 function setNote(){
   $("#storeNote").textContent = storeMode==="sheets" ? `${allRows().length} записа в Google Таблицата · ${REC.items.length} повтарящи се · всяка промяна се записва автоматично.` : "Не е свързано с Google Таблица.";
 }
@@ -733,8 +770,8 @@ $("#bgSave").onclick=async()=>{ PLAN.saved=JSON.parse(JSON.stringify(PLAN.cur));
 $("#bgReset").onclick=()=>{ PLAN.cur=JSON.parse(JSON.stringify(PLAN.saved)); S.bgDirty=false; render(); };
 function renderPlanVsReal(){
   const rows=allRows().filter(r=>inPeriod(r,S.y,S.m)&&!r.x), months=S.m?1:Math.max(1,monthsWithData(S.y).length);
-  const Sv=PLAN.saved; $("#pvSub").textContent=`${pLabel(S.y,S.m)}${S.m?"":` · план × ${months} месеца`} · без еднократни`;
-  const actI={salary:0,vouchers:0,oth:0}, actE={}; rows.forEach(r=>{ if(r.inc) actI[incLine(r)]+=r.a; else { const k=r.g==="supplies"?"food":r.g; actE[k]=(actE[k]||0)+r.a; } });
+  const Sv=PLAN.saved; $("#pvSub").textContent=`${pLabel(S.y,S.m)}${S.m?"":` · план × ${months} месеца`} · без извънредни`;
+  const actI={salary:0,salary2:0,vouchers:0,oth:0}, actE={}; rows.forEach(r=>{ if(r.inc) actI[incLine(r)]+=r.a; else { const k=r.g==="supplies"?"food":r.g; actE[k]=(actE[k]||0)+r.a; } });
   const pms=S.m?[ym(S.y,S.m)]:monthsWithData(S.y).map(m=>ym(S.y,m)); const limSum=k=>pms.reduce((a,x)=>a+limitFor(k,x),0);
   const line=(ic,name,plan,act,expense,col)=>{ const d=act-plan, p=plan?d/plan*100:0, bad=expense?d>0:d<0, w=plan?Math.min(100,act/plan*100):0;
     return `<div class="pvr"><span class="tag">${ic}${esc(name)}</span><div class="pbar"><i style="width:${w}%;background:${bad&&Math.abs(d)>.5?"var(--bad)":col}"></i></div>
@@ -983,7 +1020,7 @@ function renderDashboard(){
   const yr=allRows().filter(r=>r.y===S.y&&!(S.x&&r.x));
   const inc=Array(12).fill(0), exp=Array(12).fill(0); yr.forEach(r=>{(r.inc?inc:exp)[r.m-1]+=r.a;});
   const lab=MS.slice(0,lastM), I=inc.slice(0,lastM), E=exp.slice(0,lastM), B=I.map((v,i)=>v-E[i]);
-  $("#flowSub").textContent=`${S.y}${S.x?" · без еднократни движения":""}`;
+  $("#flowSub").textContent=`${S.y}${S.x?" · без извънредни":""}`;
   chart("chFlow",{type:"bar",data:{labels:lab,datasets:[barDS("Приходи",I,css("--inc")),barDS("Разходи",E,css("--exp"))]},options:baseOpts()});
   chart("chBal",{type:"bar",data:{labels:lab,datasets:[{...barDS("Спестено",B,B.map(v=>v>=0?css("--good"):css("--bad"))),borderRadius:4}]},options:baseOpts()});
 
@@ -1069,12 +1106,12 @@ function renderRecords(){
   $("#rcChips").querySelectorAll(".gchip").forEach(el=>el.onclick=()=>{R.g=el.dataset.g;R.c="";renderRecords();});
   const desc=[R.d?`${R.d.slice(8,10)}.${R.d.slice(5,7)}.${R.d.slice(0,4)}`:(R.m?MONTHS[R.m-1]+" ":"")+(R.y||(R.m?"(всички години)":"Всички периоди")), R.g?GROUPS[R.g].n:"", R.c].filter(Boolean).join(" · ");
   $("#rcSum").innerHTML=`${esc(desc)} · <b>${rows.length}</b> записа · разходи <b>${eur(s.exp)}</b>${s.inc?` · приходи <b class="inc">${eur(s.inc)}</b>`:""}`;
-  let html=`<tr><th>Дата</th><th>Категория</th><th>Подкатегория</th><th>Бележка</th><th class="n">Сума</th><th></th></tr>`, lastDay="";
+  let html=`<tr><th>Категория</th><th>Подкатегория</th><th>Бележка</th><th class="n">Сума</th><th></th></tr>`, lastDay="";
   const shown=rows.slice(0,R.lim);
   const dayTot={}; rows.forEach(r=>{const k=r.d.slice(0,10); dayTot[k]=(dayTot[k]||0)+(r.inc?0:r.a);});
   for(const r of shown){ const day=r.d.slice(0,10);
-    if(day!==lastDay){ lastDay=day; html+=`<tr class="dayhead"><td colspan="4">${WDL[wdOf(day)]}, ${day.slice(8,10)}.${day.slice(5,7)}.${day.slice(0,4)}</td><td class="n">${dayTot[day]?"−"+eur(dayTot[day]):""}</td><td></td></tr>`; }
-    html+=`<tr class="edt" data-edit="${esc(r.id)}" title="Натисни за редакция"><td class="note" style="white-space:nowrap">${r.d.slice(11,16)}</td><td><span class="tag">${dot(r.g)}${esc(short(r.g))}</span></td><td>${esc(r.c)}</td><td>${esc(r.n)} ${r.x?'<span class="pill">еднократно</span>':""}${r.src==="rec"?' <span class="pill">🔁</span>':""}${r.src==="user"||r.src==="import"?' <span class="pill">нов</span>':""}${r.edited?' <span class="pill">✏️</span>':""}</td><td class="n ${r.inc?"inc":"exp"}">${r.inc?"+":"−"}${eur(r.a)}</td><td><button class="btn" style="padding:4px 8px" tabindex="-1" aria-hidden="true">✏️</button></td></tr>`;
+    if(day!==lastDay){ lastDay=day; html+=`<tr class="dayhead"><td colspan="3">${WDL[wdOf(day)]}, ${day.slice(8,10)}.${day.slice(5,7)}.${day.slice(0,4)}</td><td class="n">${dayTot[day]?"−"+eur(dayTot[day]):""}</td><td></td></tr>`; }
+    html+=`<tr class="edt" data-edit="${esc(r.id)}" title="Натисни за редакция"><td><span class="tag">${dot(r.g)}${esc(short(r.g))}</span></td><td>${esc(r.c)}</td><td>${esc(r.n)} ${r.x?'<span class="pill">⚡ извънреден</span>':""}${r.src==="rec"?' <span class="pill">🔁</span>':""}${r.src==="user"||r.src==="import"?' <span class="pill">нов</span>':""}${r.edited?' <span class="pill">✏️</span>':""}</td><td class="n ${r.inc?"inc":"exp"}">${r.inc?"+":"−"}${eur(r.a)}</td><td><button class="btn" style="padding:4px 8px" tabindex="-1" aria-hidden="true">✏️</button></td></tr>`;
   }
   const active=R.q||R.y||R.m||R.d||R.g||R.c||R.t;
   const mv=$("#mvBar"); mv.classList.toggle("hidden",!(active&&rows.length&&rows.length<=2000&&rows.every(r=>!r.inc)));
@@ -1127,7 +1164,7 @@ function renderReports(){
   const body=$("#repBody"), rows=rowsFor(S.y,S.m), s=sums(rows), per=pLabel(S.y,S.m);
   if(S.rep==="flow"){
     const yr=allRows().filter(r=>r.y===S.y&&!(S.x&&r.x)); const ms=monthsWithData(S.y);
-    body.innerHTML=`<h2>Месечен поток · ${S.y}</h2><p class="sub">Приходи, разходи и спестено за всеки месец${S.x?" (без еднократни)":""}. Натисни месец, за да го отвориш в таблото.</p>
+    body.innerHTML=`<h2>Месечен поток · ${S.y}</h2><p class="sub">Приходи, разходи и спестено за всеки месец${S.x?" (без извънредни)":""}. Натисни месец, за да го отвориш в таблото.</p>
       <div class="scroll"><table><tr><th>Месец</th><th class="n">Приходи</th><th class="n">Разходи</th><th class="n">Спестено</th><th class="n">Норма</th><th>Най-голяма категория</th></tr>
       ${ms.map(m=>{const q=sums(yr.filter(r=>r.m===m)); const tg=Object.entries(q.g).sort((a,b)=>b[1]-a[1])[0];
         return `<tr class="clk" data-m="${m}"><td><b>${MONTHS[m-1]}</b></td><td class="n inc">${eur(q.inc,0)}</td><td class="n">${eur(q.exp,0)}</td><td class="n" style="color:${q.bal>=0?"var(--good)":"var(--bad)"};font-weight:700">${eur(q.bal,0)}</td><td class="n">${nf0.format(q.rate*100)}%</td><td>${tg?`<span class="tag">${dot(tg[0])}${esc(GROUPS[tg[0]].n)} · ${eur(tg[1],0)}</span>`:""}</td></tr>`;}).join("")}
@@ -1211,7 +1248,9 @@ function renderCompare(){
 /* ---------- ADD ---------- */
 let addK=0, addG="food", editR=null;
 const HEALTH_TPL=["Аптека","Лекар","Изследвания","Зъболекар"];
-function tplFor(g){ if(Array.isArray(TPLS[g])) return TPLS[g]; const c=catsFor(g); return c.length?c:(g==="health"?HEALTH_TPL.slice():[]); }
+function tplFor(g){ if(Array.isArray(TPLS[g])) return TPLS[g]; const c=catsFor(g);
+  if(g==="income"){ const L=c.filter(x=>!/^заплата 2$/i.test(x)); const i=L.findIndex(x=>/заплат/i.test(x)); L.splice(i<0?0:i+1,0,"Заплата 2"); return L; }
+  return c.length?c:(g==="health"?HEALTH_TPL.slice():[]); }
 let tplEditMode=false;
 function drawTpl(){
   const list=tplFor(addG), cur=$("#aCat").value, extra=cur&&!list.includes(cur)?[cur]:[];
@@ -1233,22 +1272,22 @@ function openAdd(rep,pre){
   editR=null; $("#repRow").classList.remove("hidden"); $("#addDel").classList.add("hidden"); $("#addMore").classList.remove("hidden"); $("#aX").checked=false;
   $("#mAdd").classList.add("open"); $("#aAmt").value=""; $("#aNote").value=""; $("#aRep").checked=!!rep;
   $("#addTitle").textContent=rep?"Нов повтарящ се запис":"Нов запис";
-  const n=new Date(); $("#aDate").value=`${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}T${pad(n.getHours())}:${pad(n.getMinutes())}`;
-  if(pre){ if(pre.g) addG=pre.g; setAddK(pre.inc); $("#aAmt").value=nf2.format(pre.a).replace(/\s/g,""); $("#aNote").value=pre.n||""; $("#aDate").value=pre.d; } else setAddK(addK);
+  $("#aDate").value=todayParts().s;
+  if(pre){ if(pre.g) addG=pre.g; setAddK(pre.inc); $("#aAmt").value=nf2.format(pre.a).replace(/\s/g,""); $("#aNote").value=pre.n||""; $("#aDate").value=pre.d.slice(0,10); } else setAddK(addK);
   repHint(); setTimeout(()=>(pre?$("#aAmt"):$("#aAmt")).focus(),50);
 }
 function openEdit(r){
   editR=r; $("#mAdd").classList.add("open"); $("#addTitle").textContent="Редакция на запис";
   $("#repRow").classList.add("hidden"); $("#addMore").classList.add("hidden"); $("#addDel").classList.remove("hidden"); $("#addDel").textContent="🗑 Изтрий"; delete $("#addDel").dataset.sure;
   addG=r.g; setAddK(r.inc); addG=r.g; drawAddGroups();
-  $("#aAmt").value=nf2.format(r.a).replace(/\s/g,""); $("#aCat").value=r.c; drawTpl(); $("#aNote").value=r.n||""; $("#aDate").value=r.d.slice(0,16); $("#aX").checked=!!r.x; $("#aRep").checked=false;
+  $("#aAmt").value=nf2.format(r.a).replace(/\s/g,""); $("#aCat").value=r.c; drawTpl(); $("#aNote").value=r.n||""; $("#aDate").value=r.d.slice(0,10); $("#aX").checked=!!r.x; $("#aRep").checked=false;
   setTimeout(()=>$("#aAmt").focus(),50);
 }
 function findAdded(id){ for(const k in ADDED){ const i=ADDED[k].findIndex(r=>r.id===id); if(i>=0) return [k,i]; } return null; }
 async function saveEdit(){
   const a=parseFloat(String($("#aAmt").value).replace(/\s/g,"").replace(",","."));
   if(!(a>0)){ toast("Въведи сума"); return; }
-  const d=$("#aDate").value||editR.d;
+  const dv=$("#aDate").value, d=(!dv||dv===editR.d.slice(0,10))?editR.d:withTime(dv);
   const f={a:Math.round(a*100)/100,inc:addK,g:addK?"income":addG,c:$("#aCat").value.trim()||"Други",n:$("#aNote").value.trim(),d,x:$("#aX").checked?1:0};
   const r=editR; $("#mAdd").classList.remove("open"); editR=null;
   if(r.src==="base"){ const o=BASE.find(b=>b.id===r.id), patch={};
@@ -1268,6 +1307,7 @@ async function deleteEdit(){
   render(); toast("Записът е изтрит"); await saveMonth(k);
 }
 $("#addDel").onclick=deleteEdit;
+function withTime(day){ const n=new Date(), T=todayParts(); return day+"T"+(day===T.s?`${pad(n.getHours())}:${pad(n.getMinutes())}`:"12:00"); }
 function repHint(){ const d=$("#aDate").value; $("#aRepHint").textContent=$("#aRep").checked&&d? `— всеки месец на ${+d.slice(8,10)}-то число ще те питам за одобрение`:""; }
 $("#aRep").addEventListener("change",repHint); $("#aDate").addEventListener("change",repHint);
 function setAddK(k){ addK=k; document.querySelectorAll(".seg button").forEach(b=>b.classList.toggle("on",+b.dataset.k===k)); if(k) addG="income"; else if(addG==="income") addG="food"; drawAddGroups(); }
@@ -1284,7 +1324,7 @@ async function saveAdd(keep){
   const a=parseFloat(String($("#aAmt").value).replace(/\s/g,"").replace(",","."));
   if(!(a>0)){ toast("Въведи сума"); $("#aAmt").focus(); return; }
   if(!$("#aCat").value){ toast("Избери шаблон"); return; }
-  const T=todayParts(); const d=$("#aDate").value||`${T.s}T12:00`;
+  const T=todayParts(); const d=withTime($("#aDate").value||T.s);
   const base={a:Math.round(a*100)/100,inc:addK,g:addK?"income":addG,c:$("#aCat").value.trim()||"Други",n:$("#aNote").value.trim()};
   const rep=$("#aRep").checked, past=d.slice(0,10)<=T.s;
   let k=null;
