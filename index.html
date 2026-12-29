@@ -214,6 +214,18 @@ tr.clk{cursor:pointer} tr.clk:hover td{background:var(--surface-2)}
 .addok{display:inline-flex;gap:4px;align-items:center;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--good-soft);color:var(--good);margin-top:8px}
 .envtag{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
 tr.edt{cursor:pointer} tr.edt:hover td{background:var(--surface-2)}
+tr.nbrow td{opacity:.42} tr.nbrow td .nbp{opacity:1} tr.nbrow .n{text-decoration:line-through}
+.nbp{background:var(--surface-2);color:var(--text-2)}
+.imsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.imsum>div{background:var(--surface-2);border-radius:14px;padding:12px}.imsum b{display:block;font:700 22px/1.1 Unbounded,Manrope,sans-serif;margin-top:4px}
+.imfile{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.hsfacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.hsfact{background:var(--surface);border-radius:18px;padding:14px 16px;box-shadow:var(--sh,0 1px 2px rgba(0,0,0,.05));position:relative;overflow:hidden}
+.hsfact .e{font-size:26px}.hsfact .v{font:700 21px/1.15 Unbounded,Manrope,sans-serif;margin:6px 0 2px}.hsfact .note{display:block}
+.hmap{border-collapse:separate;border-spacing:3px;width:100%;font-size:11px}.hmap td{border-radius:6px;text-align:center;padding:6px 2px;min-width:34px}
+.hmap th{font-weight:600;color:var(--text-2);padding:2px 4px;text-align:center}.hmap td.y{background:none;text-align:right;font-weight:700;padding-right:8px}
+.hgrow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.hgrow .big{font-size:40px}
+body.anim .hsfact{animation:hsin .5s both}@keyframes hsin{from{opacity:0;transform:translateY(8px)}}
 .btn.danger{color:var(--bad);border-color:var(--bad)}
 .bgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px}
 @media(max-width:900px){.bgrid{grid-template-columns:1fr}}
@@ -469,7 +481,7 @@ th{position:static;text-transform:none;letter-spacing:0}*{min-width:0}.lx-sec>.c
       <button class="btn" id="btnImp">📥 Импорт</button>
       <button class="btn hidden" id="btnTheme" title="Светла / тъмна тема">🌓</button>
       <button class="btn" id="btnCfg" title="Връзка с Google Таблицата">⚙️</button>
-      <input type="file" id="fileImp" accept=".xlsx,.xls,.csv" class="hidden">
+      <input type="file" id="fileImp" accept=".xlsx,.xls,.csv" multiple class="hidden">
     </div>
   </header>
   <div class="card hidden" id="setup" style="margin-bottom:16px;border:2px solid var(--accent)">
@@ -496,6 +508,7 @@ th{position:static;text-transform:none;letter-spacing:0}*{min-width:0}.lx-sec>.c
     <button data-t="ck">🔎 Проверка</button>
     <button data-t="rp">📊 Отчети</button>
     <button data-t="cp">⚖️ Сравнение</button>
+    <button data-t="hs">📜 История</button>
   </nav>
 
   <section id="t-ov">
@@ -579,7 +592,7 @@ th{position:static;text-transform:none;letter-spacing:0}*{min-width:0}.lx-sec>.c
         <label>Ден<input class="inp" type="date" id="rD"></label>
         <label>Основна категория<select id="rG"></select></label>
         <label>Подкатегория<select id="rC"></select></label>
-        <label>Тип<select id="rT"><option value="">Всички</option><option value="0">Разходи</option><option value="1">Приходи</option></select></label>
+        <label>Тип<select id="rT"><option value="">Всички</option><option value="0">Разходи</option><option value="1">Приходи</option><option value="nb">🏢 Извън бюджета</option></select></label>
       </div>
       <div class="gchips" id="rcChips"></div>
       <div class="mvbar hidden" id="mvBar"></div>
@@ -622,8 +635,8 @@ th{position:static;text-transform:none;letter-spacing:0}*{min-width:0}.lx-sec>.c
   <section id="t-ck" class="hidden">
     <div class="card">
       <h2>Проверка с банково извлечение</h2>
-      <p class="sub">Качи извлечението като PDF. Всяка транзакция се търси в записите ти по сума и дата и виждаш коя не е вкарана. Ако транзакцията е нещо друго, натисни „Игнорирай“ и тя няма да се показва повече. Файлът се чете само в браузъра ти.</p>
-      <label class="drop" id="ckDrop"><input type="file" id="ckFile" accept="application/pdf,.pdf,.csv,.xlsx,.xls" class="hidden"><div class="di">📄</div><b>Натисни или пусни файла тук</b><div class="note" id="ckStatus">PDF от ОББ или CSV / Excel извлечение от Revolut</div></label>
+      <p class="sub">Качи извлечението като PDF или направо снимки на екрана от приложението на банката (разпознават се в браузъра, нищо не се изпраща). Всяка транзакция се търси в записите ти по сума и дата и виждаш коя не е вкарана. Ако транзакцията е нещо друго, натисни „Игнорирай“ и тя няма да се показва повече. Файлът се чете само в браузъра ти.</p>
+      <label class="drop" id="ckDrop"><input type="file" id="ckFile" accept="application/pdf,.pdf,.csv,.xlsx,.xls,image/*" multiple class="hidden"><div class="di">📄📱</div><b>Натисни или пусни файла / снимките тук</b><div class="note" id="ckStatus">PDF от ОББ, CSV / Excel от Revolut или снимки (скрийншоти) от банковото приложение — може няколко наведнъж</div></label>
       <details style="margin-top:12px"><summary class="note" style="cursor:pointer">или постави текста на извлечението</summary>
         <textarea class="inp" id="ckText" rows="6" style="width:100%;margin-top:8px;font:13px ui-monospace,monospace" placeholder="02.11.2026  ЛИДЛ БЪЛГАРИЯ  45,30"></textarea>
         <button class="btn" id="ckTextGo" style="margin-top:6px">Провери текста</button></details>
@@ -631,6 +644,8 @@ th{position:static;text-transform:none;letter-spacing:0}*{min-width:0}.lx-sec>.c
     </div>
     <div id="ckOut"></div>
   </section>
+
+  <section id="t-hs" class="hidden"><div id="hsBody"></div></section>
 
   <section id="t-rp" class="hidden">
     <div class="chips" id="repChips"></div>
@@ -674,6 +689,7 @@ th{position:static;text-transform:none;letter-spacing:0}*{min-width:0}.lx-sec>.c
     <div id="aSplitBox" class="hidden"></div>
     <label class="rpt" id="repRow"><input type="checkbox" id="aRep"> 🔁 Повтаря се всеки месец <span class="note" id="aRepHint" style="font-weight:500"></span></label>
     <label class="rpt"><input type="checkbox" id="aX"> ⚡ Извънреден <span class="note" style="font-weight:500">— скрива се с „Без извънредни“</span></label>
+    <label class="rpt"><input type="checkbox" id="aNb"> 🏢 Не е от семейния бюджет <span class="note" style="font-weight:500">— напр. за входа или училището, връщат ми се. Остава в Записи (сиво), но не влиза в сметките</span></label>
     <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end">
       <button class="btn danger hidden" id="addDel" style="margin-right:auto">🗑 Изтрий</button>
       <button class="btn" id="addMore">Запази и още един</button>
@@ -696,6 +712,9 @@ th{position:static;text-transform:none;letter-spacing:0}*{min-width:0}.lx-sec>.c
     <div class="setsec"><h3>Начален раздел</h3><select class="inp" id="pStart" style="width:100%"></select></div>
     <div class="setsec"><h3>Връзка с Google Таблицата</h3><p class="note" id="pConn" style="margin:0 0 10px"></p><button class="btn" id="pConnBtn">Покажи връзката и QR кода за телефона</button></div>
   </div>
+</div>
+<div class="modal" id="mImp" role="dialog" aria-modal="true" aria-labelledby="impTitle">
+  <div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h2 id="impTitle" style="margin:0">📥 Импорт от Wallet</h2><button class="btn" id="impX" aria-label="Затвори">✕</button></div><div id="impBody"></div></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -749,7 +768,10 @@ function limitFor(k,ymS){ // monthly limit of budget line k in month "YYYY-MM", 
 const bTotal = o=>Object.values(o).reduce((a,v)=>a+(+v||0),0);
 function baseView(){ if(!BASEV){ BASEV=[]; for(const r of BASE){ const e=EDITS[r.id]; if(!e){BASEV.push(r);continue;} if(e.del) continue; BASEV.push(mk({...r,...e,id:r.id,src:"base",edited:1})); } } return BASEV; }
 function mk(r){ r.y=+r.d.slice(0,4); r.m=+r.d.slice(5,7); r.dd=+r.d.slice(8,10); return r; }
-function allRows(){ const out=baseView().slice(); for(const k in ADDED) for(const r of ADDED[k]) out.push(r); return out; }
+// allRowsAll – everything, incl. records marked "извън бюджета" (shown greyed in Записи, used by Проверка and the sync)
+function allRowsAll(){ const out=baseView().slice(); for(const k in ADDED) for(const r of ADDED[k]) out.push(r); return out; }
+// allRows – what counts: records outside the family budget are left out of every calculation
+function allRows(){ const out=[]; for(const r of baseView()) if(!r.nb) out.push(r); for(const k in ADDED) for(const r of ADDED[k]) if(!r.nb) out.push(r); return out; }
 
 const S = {all:false,envEdit:null,y:0,m:0,x:true,tab:"ov",rep:"flow",sel:null,trend:["food","home","other"],a:null,b:null,drill:null,cal:null};
 const R = {q:"",y:"",m:"",d:"",g:"",c:"",t:"",lim:250};
@@ -776,22 +798,23 @@ async function api(action,payload){
 }
 function setSync(st){ const p=$("#syncPill"); if(!p) return; p.textContent={ok:"☁️ записано",busy:"⏳ записва…",err:"⚠️ не е записано",off:"🔌 няма връзка"}[st]; p.dataset.st=st; }
 // a record as a row of the "Записи" sheet
-const toSheet = r=>[r.id, r.d.replace("T"," "), r.a, r.inc?"Приход":"Разход", (GROUPS[r.g]||GROUPS.other).n, r.c||"", r.n||"", r.x?"да":"", r.src||"user", r.rec||""];
+const toSheet = r=>[r.id, r.d.replace("T"," "), r.a, r.inc?"Приход":"Разход", (GROUPS[r.g]||GROUPS.other).n, r.c||"", r.n||"", [r.x?"да":"",r.nb?"извън бюджета":""].filter(Boolean).join(", "), r.src||"user", r.rec||""];
 function fromSheet(v){
   const inc=/приход/i.test(String(v[3]))?1:0, lbl=String(v[4]||"").trim(); let g=inc?"income":null;
   if(!g) g=Object.keys(GROUPS).find(k=>GROUPS[k].n===lbl)||null;
   if(!g){ const l=lbl.toLowerCase(); for(const k in LABEL_MAP) if(l.includes(k)){ g=LABEL_MAP[k]; break; } }
   let d=String(v[1]).trim().replace(" ","T"); if(/^\d{4}-\d{2}-\d{2}$/.test(d)) d+="T12:00";
-  return mk({id:String(v[0]),d:d.slice(0,16),a:Math.abs(parseFloat(String(v[2]).replace(",","."))||0),inc,g:g||"other",c:String(v[5]||""),n:String(v[6]||""),x:/да|1|true/i.test(String(v[7]))?1:0,src:String(v[8]||"sheet"),rec:String(v[9]||"")});
+  return mk({id:String(v[0]),d:d.slice(0,16),a:Math.abs(parseFloat(String(v[2]).replace(",","."))||0),inc,g:g||"other",c:String(v[5]||""),n:String(v[6]||""),x:/да|1|true/i.test(String(v[7]))?1:0,nb:/извън/i.test(String(v[7]))?1:0,src:String(v[8]||"sheet"),rec:String(v[9]||"")});
 }
 let SYNCED=new Map(), syncing=false, again=false, syncT=null, retryT=null;
 function scheduleSync(){ clearTimeout(syncT); syncT=setTimeout(syncRecords,300); }
 async function syncRecords(){
   if(storeMode!=="sheets") return; if(syncing){ again=true; return; } syncing=true; clearTimeout(retryT);
   try{
-    const cur=new Map(allRows().map(r=>[r.id,JSON.stringify(toSheet(r))])), up=[], del=[];
+    const cur=new Map(allRowsAll().map(r=>[r.id,JSON.stringify(toSheet(r))])), up=[], del=[];
     for(const [id,j] of cur) if(SYNCED.get(id)!==j) up.push(JSON.parse(j));
     for(const id of SYNCED.keys()) if(!cur.has(id)) del.push(id);
+    const CH=2000; if(up.length>CH){ up.length=CH; again=true; } if(del.length>CH){ del.length=CH; again=true; }
     if(up.length||del.length){ setSync("busy"); await api("sync",{upsert:up,del}); up.forEach(r=>SYNCED.set(r[0],JSON.stringify(r))); del.forEach(id=>SYNCED.delete(id)); }
     setSync("ok");
   }catch(e){ setSync("err"); toast("⚠️ Не успях да запиша в Google Таблицата — ще опитам пак"); retryT=setTimeout(scheduleSync,15000); }
@@ -869,7 +892,7 @@ function drawQR(){
   try{ const u=decodeURIComponent(m[1]); if(/^https:\/\/script\.google(usercontent)?\.com\//.test(u)) localStorage.setItem("mf_api_url",u); }catch(e){}
   history.replaceState(null,"",location.pathname); })();
 function setNote(){
-  $("#storeNote").textContent = storeMode==="sheets" ? `${allRows().length} записа в Google Таблицата · ${REC.items.length} повтарящи се · всяка промяна се записва автоматично.` : "Не е свързано с Google Таблица.";
+  $("#storeNote").textContent = storeMode==="sheets" ? `${allRowsAll().length} записа в Google Таблицата · ${REC.items.length} повтарящи се · всяка промяна се записва автоматично.` : "Не е свързано с Google Таблица.";
 }
 window.addEventListener("beforeunload",e=>{ if(syncing||$("#syncPill").dataset.st==="busy"||$("#syncPill").dataset.st==="err"){ e.preventDefault(); e.returnValue=""; } });
 
@@ -936,7 +959,7 @@ const ym = (y,m)=>`${y}-${pad(m)}`;
 function defaultBudgets(){
   const T=todayParts(), items={};
   for(const g of ["car","alex","other"]){
-    const rows=baseView().filter(r=>r.g===g&&!r.inc&&!r.x&&r.y===T.y); const ms=new Set(rows.map(r=>r.m)).size||1;
+    const rows=baseView().filter(r=>r.g===g&&!r.inc&&!r.x&&!r.nb&&r.y===T.y); const ms=new Set(rows.map(r=>r.m)).size||1;
     items[g]={amt:Math.max(10,Math.round(rows.reduce((a,r)=>a+r.a,0)/ms/10)*10),start:ym(T.y,1),init:0,on:true};
   }
   return {items,sample:true};
@@ -1109,7 +1132,7 @@ function matchCk(){
   if(!CK) return; const tol=+$("#ckTol").value;
   const ds=CK.items.map(i=>i.d).sort(), lo=new Date(ds[0]), hi=new Date(ds[ds.length-1]);
   lo.setDate(lo.getDate()-tol-1); hi.setDate(hi.getDate()+tol+1);
-  const cand=allRows().filter(r=>{ const d=new Date(r.d.slice(0,10)); return d>=lo&&d<=hi; }); const used=new Set();
+  const cand=allRowsAll().filter(r=>{ const d=new Date(r.d.slice(0,10)); return d>=lo&&d<=hi; }); const used=new Set();
   const dd=(a,b)=>Math.abs((new Date(a)-new Date(b))/864e5);
   for(const it of CK.items){ it.m=null; if(it.auto) continue;
     let best=null,bd=99; for(const r of cand){ if(used.has(r.id)||Math.abs(r.a-it.a)>0.005) continue; const x=dd(r.d.slice(0,10),it.d); if(x<=tol&&x<bd){best=r;bd=x;} }
@@ -1132,7 +1155,7 @@ function renderCheck(){
       :`<div class="card section"><h2>✅ Всички транзакции са вкарани</h2></div>`}
     ${ign.length?`<details class="card section"><summary style="cursor:pointer"><b>🙈 Игнорирани (${ign.length})</b></summary>${ign.map(it=>row(it,it.auto?`<span class="pill">${esc(it.auto)}</span>`:`${IGN["m:"+it.mer.toLowerCase()]?'<span class="pill">целият търговец</span>':""}<button class="btn" data-ckun="${I.indexOf(it)}">Върни</button>`)).join("")}</details>`:""}
     <details class="card section"><summary style="cursor:pointer"><b>✅ Вкарани (${ok.length})</b> <span class="note">— с кой запис съвпадат</span></summary>
-      ${ok.map(it=>row(it,`<span class="tag" style="font-size:13px">${dot(it.m.g)}${esc(it.m.n||it.m.c)} ${it.m.d.slice(0,10)!==it.d?`<span class="note">(${pad(it.m.dd)}.${pad(it.m.m)})</span>`:""}</span>`)).join("")}</details>`;
+      ${ok.map(it=>row(it,`${it.m.nb?'<span class="pill nbp">🏢 извън бюджета</span>':""}<span class="tag" style="font-size:13px">${dot(it.m.g)}${esc(it.m.n||it.m.c)} ${it.m.d.slice(0,10)!==it.d?`<span class="note">(${pad(it.m.dd)}.${pad(it.m.m)})</span>`:""}</span>`)).join("")}</details>`;
   out.querySelectorAll("[data-ckadd]").forEach(b=>b.onclick=()=>{ const it=I[+b.dataset.ckadd]; addG=guessG(it.mer); openAdd(false,{a:it.a,inc:it.inc,n:it.mer,d:it.d+"T12:00",g:addG}); });
   out.querySelectorAll("[data-ckign]").forEach(b=>b.onclick=async()=>{ const it=I[+b.dataset.ckign]; IGN[it.key]={d:it.d,a:it.a,t:it.mer}; renderCheck(); toast("🙈 Игнорирано — няма да се показва повече"); await saveIgn(); });
   out.querySelectorAll("[data-ckignm]").forEach(b=>b.onclick=async()=>{ const it=I[+b.dataset.ckignm]; IGN["m:"+it.mer.toLowerCase()]={t:it.mer,all:1}; renderCheck(); toast(`🙈 „${it.mer}“ се игнорира винаги`); await saveIgn(); });
@@ -1182,12 +1205,91 @@ async function runCheck(getText,src){
     CK={items,src}; $("#ckStatus").textContent=`✓ ${src} · ${items.length} транзакции`; renderCheck();
   }catch(e){ $("#ckStatus").textContent="Не успях да прочета файла."; }
 }
-$("#ckFile").addEventListener("change",e=>{ const f=e.target.files[0]; if(!f) return; e.target.value=""; readStatement(f); });
+const isImg=f=>/^image\//.test(f.type)||/\.(png|jpe?g|heic|webp)$/i.test(f.name);
+function ckFiles(list){ const fs=[...list]; if(!fs.length) return; const im=fs.filter(isImg); if(im.length) readShots(im); else readStatement(fs[0]); }
+$("#ckFile").addEventListener("change",e=>{ const fs=[...e.target.files]; e.target.value=""; ckFiles(fs); });
 const drop=$("#ckDrop");
 drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("over");}); drop.addEventListener("dragleave",()=>drop.classList.remove("over"));
-drop.addEventListener("drop",e=>{ e.preventDefault(); drop.classList.remove("over"); const f=e.dataTransfer.files[0]; if(f) readStatement(f); });
+drop.addEventListener("drop",e=>{ e.preventDefault(); drop.classList.remove("over"); ckFiles(e.dataTransfer.files); });
 $("#ckTextGo").onclick=()=>runCheck(async()=>$("#ckText").value,"поставен текст");
 $("#ckTol").onchange=renderCheck;
+
+/* ---------- screenshots (OCR) ---------- */
+const SHOT_MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12,"яну":1,"фев":2,"мар":3,"апр":4,"май":5,"юни":6,"юли":7,"авг":8,"сеп":9,"окт":10,"ное":11,"дек":12};
+function shotDate(t){
+  const m=String(t).toLowerCase().match(/(\d{1,2})\s+([a-zа-я]{3})[a-zа-я]*\.?\s+(20\d\d)/); if(m){ const mo=SHOT_MON[m[2]]; if(mo) return `${m[3]}-${String(mo).padStart(2,"0")}-${m[1].padStart(2,"0")}`; }
+  const n=String(t).match(/\b(\d{2})[.\/](\d{2})[.\/](20\d\d)\b/); if(n) return `${n[3]}-${n[2]}-${n[1]}`;
+  return null;
+}
+const SHOT_TYPE=/PURCHASE|REFUND|WITHDRAW|PAYMENT|TRANSFER|ПОКУП|ВЪЗСТ|ТЕГЛЕН|ПЛАЩАН|ПРЕВОД|MOKYMKA|POBCHA|B[ЪbB]3CT/i;
+// data: Tesseract result (blocks); reread(bbox) → text of that box read again as digits only
+async function shotItems(data,reread,carry){
+  const words=[]; let W=0, lines=[];
+  for(const b of data.blocks||[]) for(const p of b.paragraphs||[]) for(const l of p.lines||[]){ lines.push(l); for(const w of l.words||[]){ words.push(w); W=Math.max(W,w.bbox.x1); } }
+  if(!W) return {items:[],last:carry};
+  W=Math.max(W,data.width||0);
+  const cy=b=>(b.y0+b.y1)/2;
+  // the list sits between the tabs (Трансакции / Неосчетоводени) and the bottom menu
+  let top=0, bot=1e9; for(const l of lines){ if(/Трансакции|Неосчетоводени|Transactions|Pending/i.test(l.text)) top=Math.max(top,l.bbox.y1); if(/Начало|Продукти|Преводи|Битови|Повече/i.test(l.text)) bot=Math.min(bot,l.bbox.y0); }
+  const inList=c=>c>top+4&&c<bot-4;
+  // date headers
+  const heads=[]; for(const l of lines){ const d=shotDate(l.text); if(d && l.bbox.x0<0.25*W) heads.push({y:cy(l.bbox),d}); }
+  // text column rows (merchant / type), icons on the left and amounts on the right excluded
+  const tw=words.filter(w=>inList(cy(w.bbox))&&w.bbox.x0>=0.16*W && w.bbox.x1<=0.86*W && w.text.trim()).sort((a,b)=>cy(a.bbox)-cy(b.bbox));
+  const rows=[]; for(const w of tw){ const c=cy(w.bbox), r=rows[rows.length-1]; if(r&&Math.abs(r.c-c)<14){ r.w.push(w); r.c=(r.c*(r.w.length-1)+c)/r.w.length; } else rows.push({c,w:[w]}); }
+  rows.forEach(r=>{ r.w.sort((a,b)=>a.bbox.x0-b.bbox.x0); r.t=r.w.map(w=>w.text).join(" ").replace(/\s+/g," ").trim(); r.type=SHOT_TYPE.test(r.t); });
+  // amounts: right-aligned words with digits
+  const am=words.filter(w=>inList(cy(w.bbox))&&w.bbox.x1>0.85*W && w.bbox.x0>0.6*W && /\d/.test(w.text) && !/\bEUR\b|BGN|лв/i.test(w.text));
+  const items=[]; let last=carry;
+  for(const w of am){
+    const c=cy(w.bbox);
+    const line=lines.find(l=>l.words&&l.words.includes(w)); if(line&&/\bEUR\b|\bBGN\b|\*{2,}|обработка/i.test(line.text)) continue; // card balance / number
+    let txt=w.text; try{ const r=await reread(w.bbox); if(/\d[.,]\d\d/.test(r)) txt=r; }catch(e){}
+    const mm=String(txt).replace(/\s/g,"").match(/(-?)(\d{1,6})[.,](\d{2})(?!\d)/); if(!mm) continue;
+    const a=+(mm[2]+"."+mm[3]); if(!(a>0)) continue;
+    let mer=rows.filter(r=>r.c<c+4&&!r.type&&!shotDate(r.t)).pop(); if(mer&&c-mer.c>70) mer=null;
+    const type=rows.find(r=>r.c>c-4&&r.c<c+70&&r.type&&(!mer||r.c>mer.c)); if(mer) mer.used=1;
+    const h=heads.filter(x=>x.y<c).pop(); const d=h?h.d:carry;
+    const ttxt=type?type.t:"", refund=mm[1]==="-"||/REFUND|ВЪЗСТ|B[ЪbB]3CT/i.test(ttxt);
+    const desc=!mer?"(името не се вижда)":mer.t.replace(/^[^A-Za-zА-Яа-я0-9]+/,"").trim();
+    items.push({d,a,inc:refund?1:0,desc,type:ttxt,cur:"",nod:!d,y:c});
+  }
+  if(heads.length) last=heads[heads.length-1].d;
+  const hidden=rows.filter(r=>!r.used&&!r.type&&!shotDate(r.t)&&r.t.length>3).length; // e.g. amount covered by a button
+  // items above the first header without carry: take the first header's date
+  items.forEach(it=>{ if(!it.d&&heads.length){ it.d=heads[0].d; it.approx=1; } });
+  return {items:items.filter(it=>it.d),last,hidden};
+}
+// several screenshots may overlap: keep each (date, amount) as many times as the most it shows in one picture
+function shotMerge(perImg){
+  const best={};
+  for(const list of perImg){ const cnt={}; for(const it of list){ const k=it.d+"|"+it.a.toFixed(2)+"|"+it.inc; (cnt[k]=cnt[k]||[]).push(it); }
+    for(const k in cnt) if(!best[k]||cnt[k].length>best[k].length) best[k]=cnt[k]; }
+  return Object.values(best).flat().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+}
+
+let TESS=null;
+function loadTess(){ return TESS||(TESS=new Promise((ok,no)=>{ if(window.Tesseract) return ok(); const sc=document.createElement("script"); sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"; sc.onload=()=>ok(); sc.onerror=()=>{ TESS=null; no(new Error("lib")); }; document.head.appendChild(sc); })); }
+async function readShots(files){
+  const st=$("#ckStatus"); files.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+  let W1,W2;
+  try{
+    st.textContent="Зареждам разпознаването на текст… (първия път отнема малко повече)"; await loadTess();
+    W1=await Tesseract.createWorker(["bul","eng"],1); W2=await Tesseract.createWorker("eng",1);
+    await W2.setParameters({tessedit_char_whitelist:"0123456789,.-",tessedit_pageseg_mode:"7"});
+    const per=[]; let carry=null;
+    for(let i=0;i<files.length;i++){ const f=files[i]; st.textContent=`📱 Разпознавам снимка ${i+1} от ${files.length}…`;
+      const {data}=await W1.recognize(f,{},{blocks:true});
+      const rr=async bb=>(await W2.recognize(f,{rectangle:{left:Math.max(0,bb.x0-25),top:Math.max(0,bb.y0-6),width:bb.x1-bb.x0+40,height:bb.y1-bb.y0+12}})).data.text.trim();
+      const r=await shotItems(data,rr,carry); carry=r.last; per.push(r.items); }
+    const items=shotMerge(per);
+    items.forEach(it=>{ it.mer=it.desc; it.desc=(it.inc?"Възстановяване":"Покупка")+(it.approx?" · датата е приблизителна":""); it.key=it.d+"|"+it.a.toFixed(2)+"|"+it.mer.toLowerCase().replace(/\s+/g," ").slice(0,60); it.auto=""; });
+    if(!items.length){ st.textContent="Не разпознах транзакции на снимките. Снимай списъка с транзакции така, че да се виждат датите и сумите."; CK=null; renderCheck(); return; }
+    CK={items,src:`${files.length} ${files.length===1?"снимка":"снимки"} от телефона`}; st.textContent=`✓ ${files.length} снимки · ${items.length} транзакции (повторенията между снимките са махнати)`; renderCheck();
+    toast("📱 Готово — провери дали имената са разчетени правилно");
+  }catch(e){ st.textContent=e.message==="lib"?"Не успях да заредя разпознаването на текст — провери интернета.":"Не успях да прочета снимките."; }
+  finally{ try{ W1&&W1.terminate(); W2&&W2.terminate(); }catch(e){} }
+}
 
 /* ---------- GOALS ---------- */
 const GICONS=["🏖️","✈️","🚗","🏠","🎓","💍","🛡️","🎁","💻","🧒","🐷","⛷️"];
@@ -1787,9 +1889,9 @@ function renderGroupDetail(rows,s){
 /* ---------- RECORDS (all records, own filters) ---------- */
 function recFiltered(){
   const q=R.q.trim().toLowerCase();
-  return allRows().filter(r=>
+  return allRowsAll().filter(r=>
     (!R.d || r.d.slice(0,10)===R.d) && (R.d || ((!R.y||r.y===+R.y) && (!R.m||r.m===+R.m))) &&
-    (!R.g||r.g===R.g) && (!R.c||r.c===R.c) && (R.t===""||String(r.inc)===R.t) &&
+    (!R.g||r.g===R.g) && (!R.c||r.c===R.c) && (R.t===""||(R.t==="nb"?r.nb:String(r.inc)===R.t)) &&
     (!q||(r.n+" "+r.c+" "+GROUPS[r.g].n).toLowerCase().includes(q))
   ).sort((a,b)=>b.d.localeCompare(a.d));
 }
@@ -1799,22 +1901,22 @@ function renderRecords(){
   $("#rM").innerHTML=`<option value="">Всички месеци</option>`+MONTHS.map((n,i)=>`<option value="${i+1}" ${String(i+1)===R.m?"selected":""}>${n}</option>`).join("");
   $("#rY").disabled=$("#rM").disabled=!!R.d;
   $("#rG").innerHTML=`<option value="">Всички</option>`+Object.keys(GROUPS).map(g=>`<option value="${g}" ${R.g===g?"selected":""}>${GROUPS[g].i} ${esc(GROUPS[g].n)}</option>`).join("");
-  const cs=[...new Set(allRows().filter(r=>!R.g||r.g===R.g).map(r=>r.c))].sort((a,b)=>a.localeCompare(b,"bg"));
+  const cs=[...new Set(allRowsAll().filter(r=>!R.g||r.g===R.g).map(r=>r.c))].sort((a,b)=>a.localeCompare(b,"bg"));
   if(R.c&&!cs.includes(R.c)) R.c="";
   $("#rC").innerHTML=`<option value="">Всички</option>`+cs.map(c=>`<option ${c===R.c?"selected":""}>${esc(c)}</option>`).join("");
-  const rows=recFiltered(), s=sums(rows);
+  const rows=recFiltered(), s=sums(rows.filter(r=>!r.nb)), nbL=rows.filter(r=>r.nb&&!r.inc), nbS=nbL.reduce((a,r)=>a+r.a,0);
   // per-category chips (clickable)
   const chipG=R.g? [] : EXP_KEYS.filter(g=>s.g[g]).sort((a,b)=>s.g[b]-s.g[a]);
   $("#rcChips").innerHTML=chipG.map(g=>`<span class="gchip" data-g="${g}">${dot(g)}${esc(short(g))} <b>${eur(s.g[g],0)}</b></span>`).join("");
   $("#rcChips").querySelectorAll(".gchip").forEach(el=>el.onclick=()=>{R.g=el.dataset.g;R.c="";renderRecords();});
   const desc=[R.d?`${R.d.slice(8,10)}.${R.d.slice(5,7)}.${R.d.slice(0,4)}`:(R.m?MONTHS[R.m-1]+" ":"")+(R.y||(R.m?"(всички години)":"Всички периоди")), R.g?GROUPS[R.g].n:"", R.c].filter(Boolean).join(" · ");
-  $("#rcSum").innerHTML=`${esc(desc)} · <b>${rows.length}</b> записа · разходи <b>${eur(s.exp)}</b>${s.inc?` · приходи <b class="inc">${eur(s.inc)}</b>`:""}`;
+  $("#rcSum").innerHTML=`${esc(desc)} · <b>${rows.length}</b> записа · разходи <b>${eur(s.exp)}</b>${s.inc?` · приходи <b class="inc">${eur(s.inc)}</b>`:""}${nbL.length?` · <span class="pill nbp">🏢 извън бюджета ${nbL.length} · ${eur(nbS)}</span>`:""}`;
   let html=`<tr><th>Категория</th><th>Подкатегория</th><th>Бележка</th><th class="n">Сума</th><th></th></tr>`, lastDay="";
   const shown=rows.slice(0,R.lim);
-  const dayTot={}; rows.forEach(r=>{const k=r.d.slice(0,10); dayTot[k]=(dayTot[k]||0)+(r.inc?0:r.a);});
+  const dayTot={}; rows.forEach(r=>{const k=r.d.slice(0,10); dayTot[k]=(dayTot[k]||0)+(r.inc||r.nb?0:r.a);});
   for(const r of shown){ const day=r.d.slice(0,10);
     if(day!==lastDay){ lastDay=day; html+=`<tr class="dayhead"><td colspan="3">${WDL[wdOf(day)]}, ${day.slice(8,10)}.${day.slice(5,7)}.${day.slice(0,4)}</td><td class="n">${dayTot[day]?"−"+eur(dayTot[day]):""}</td><td></td></tr>`; }
-    html+=`<tr class="edt" data-edit="${esc(r.id)}" title="Натисни за редакция"><td><span class="tag">${dot(r.g)}${esc(short(r.g))}</span></td><td>${esc(r.c)}</td><td>${esc(r.n)} ${r.x?'<span class="pill">⚡ извънреден</span>':""}${r.src==="rec"?' <span class="pill">🔁</span>':""}${r.src==="user"||r.src==="import"?' <span class="pill">нов</span>':""}${r.edited?' <span class="pill">✏️</span>':""}</td><td class="n ${r.inc?"inc":"exp"}">${r.inc?"+":"−"}${eur(r.a)}</td><td><button class="btn" style="padding:4px 8px" tabindex="-1" aria-hidden="true">✏️</button></td></tr>`;
+    html+=`<tr class="edt${r.nb?" nbrow":""}" data-edit="${esc(r.id)}" title="${r.nb?"Извън семейния бюджета — не влиза в сметките. ":""}Натисни за редакция"><td><span class="tag">${dot(r.g)}${esc(short(r.g))}</span></td><td>${esc(r.c)}</td><td>${esc(r.n)} ${r.x?'<span class="pill">⚡ извънреден</span>':""}${r.nb?' <span class="pill nbp">🏢 извън бюджета</span>':""}${r.src==="rec"?' <span class="pill">🔁</span>':""}${r.src==="user"||r.src==="import"?' <span class="pill">нов</span>':""}${r.edited?' <span class="pill">✏️</span>':""}</td><td class="n ${r.inc?"inc":"exp"}">${r.inc?"+":"−"}${eur(r.a)}</td><td><button class="btn" style="padding:4px 8px" tabindex="-1" aria-hidden="true">✏️</button></td></tr>`;
   }
   const active=R.q||R.y||R.m||R.d||R.g||R.c||R.t;
   const mv=$("#mvBar"); mv.classList.toggle("hidden",!(active&&rows.length&&rows.length<=2000&&rows.every(r=>!r.inc)));
@@ -1833,7 +1935,7 @@ function renderRecords(){
   }
   $("#rcTable").innerHTML=rows.length?html:`<tr><td class="empty">Няма записи с тези филтри.</td></tr>`;
   $("#rcMore").classList.toggle("hidden",rows.length<=R.lim);
-  document.querySelectorAll("#rcTable tr[data-edit]").forEach(tr=>tr.onclick=()=>{ const r=allRows().find(x=>x.id===tr.dataset.edit); if(r) openEdit(r); });
+  document.querySelectorAll("#rcTable tr[data-edit]").forEach(tr=>tr.onclick=()=>{ const r=allRowsAll().find(x=>x.id===tr.dataset.edit); if(r) openEdit(r); });
 }
 $("#q").addEventListener("input",e=>{R.q=e.target.value;R.lim=250;renderRecords();});
 $("#rY").addEventListener("change",e=>{R.y=e.target.value;renderRecords();});
@@ -1974,7 +2076,7 @@ $("#aTplEdit").onclick=()=>{ tplEditMode=!tplEditMode; drawTpl(); };
 function catsFor(g){ const m={}; allRows().filter(r=>r.g===g).forEach(r=>m[r.c]=(m[r.c]||0)+1); return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(x=>x[0]); }
 function openAdd(rep,pre){
   editR=null; $("#aSplit").checked=false; splitOn(false); $("#splitRow").classList.remove("hidden"); $("#aRecent").classList.toggle("hidden",!!pre||!!rep); drawRecent();
-  $("#repRow").classList.remove("hidden"); $("#addDel").classList.add("hidden"); $("#addMore").classList.remove("hidden"); $("#aX").checked=false;
+  $("#repRow").classList.remove("hidden"); $("#addDel").classList.add("hidden"); $("#addMore").classList.remove("hidden"); $("#aX").checked=false; $("#aNb").checked=false;
   $("#mAdd").classList.add("open"); $("#aAmt").value=""; $("#aNote").value=""; $("#aRep").checked=!!rep;
   $("#addTitle").textContent=rep?"Нов повтарящ се запис":"Нов запис";
   $("#aDate").value=todayParts().s;
@@ -1986,7 +2088,7 @@ function openEdit(r){
   $("#mAdd").classList.add("open"); $("#addTitle").textContent="Редакция на запис";
   $("#repRow").classList.add("hidden"); $("#addMore").classList.add("hidden"); $("#addDel").classList.remove("hidden"); $("#addDel").textContent="🗑 Изтрий"; delete $("#addDel").dataset.sure;
   addG=r.g; setAddK(r.inc); addG=r.g; drawAddGroups();
-  $("#aAmt").value=nf2.format(r.a).replace(/\s/g,""); $("#aCat").value=r.c; drawTpl(); $("#aNote").value=r.n||""; $("#aDate").value=r.d.slice(0,10); $("#aX").checked=!!r.x; $("#aRep").checked=false;
+  $("#aAmt").value=nf2.format(r.a).replace(/\s/g,""); $("#aCat").value=r.c; drawTpl(); $("#aNote").value=r.n||""; $("#aDate").value=r.d.slice(0,10); $("#aX").checked=!!r.x; $("#aNb").checked=!!r.nb; $("#aRep").checked=false;
   setTimeout(()=>$("#aAmt").focus(),50);
 }
 function findAdded(id){ for(const k in ADDED){ const i=ADDED[k].findIndex(r=>r.id===id); if(i>=0) return [k,i]; } return null; }
@@ -1994,10 +2096,10 @@ async function saveEdit(){
   const a=parseFloat(String($("#aAmt").value).replace(/\s/g,"").replace(",","."));
   if(!(a>0)){ toast("Въведи сума"); return; }
   const dv=$("#aDate").value, d=(!dv||dv===editR.d.slice(0,10))?editR.d:withTime(dv);
-  const f={a:Math.round(a*100)/100,inc:addK,g:addK?"income":addG,c:$("#aCat").value.trim()||"Други",n:$("#aNote").value.trim(),d,x:$("#aX").checked?1:0};
+  const f={a:Math.round(a*100)/100,inc:addK,g:addK?"income":addG,c:$("#aCat").value.trim()||"Други",n:$("#aNote").value.trim(),d,x:$("#aX").checked?1:0,nb:$("#aNb").checked?1:0};
   const r=editR; $("#mAdd").classList.remove("open"); editR=null;
   if(r.src==="base"){ const o=BASE.find(b=>b.id===r.id), patch={};
-    for(const k in f) if(f[k]!==o[k]) patch[k]=f[k];
+    for(const k in f) if(k==="nb"?(!!f.nb!==!!o.nb):f[k]!==o[k]) patch[k]=f[k];
     if(Object.keys(patch).length) EDITS[r.id]=patch; else delete EDITS[r.id];
     BASEV=null; render(); toast("✏️ Записът е обновен"); await saveEdits(); return; }
   const loc=findAdded(r.id); if(!loc) return; const [k,i]=loc; const nr=mk({...ADDED[k][i],...f}); const nk="m"+d.slice(0,7);
@@ -2075,8 +2177,8 @@ async function saveAdd(keep){
     const parts=SPL.filter(x=>+x.a>0), sum=parts.reduce((s,x)=>s+(+x.a),0);
     if(parts.length<2){ toast("Въведи суми поне на два реда"); return; }
     if(Math.abs(sum-a)>0.009){ toast(`Сумите са ${eur(sum)}, а общата е ${eur(a)}`); return; }
-    const k="m"+d.slice(0,7), n=$("#aNote").value.trim(), x=$("#aX").checked?1:0;
-    for(const p of parts) (ADDED[k]=ADDED[k]||[]).push(mk({id:"u"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),d,a:Math.round(p.a*100)/100,inc:0,g:p.g,c:p.c||"Други",n,x,src:"user"}));
+    const k="m"+d.slice(0,7), n=$("#aNote").value.trim(), x=$("#aX").checked?1:0, nb=$("#aNb").checked?1:0;
+    for(const p of parts) (ADDED[k]=ADDED[k]||[]).push(mk({id:"u"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),d,a:Math.round(p.a*100)/100,inc:0,g:p.g,c:p.c||"Други",n,x,nb,src:"user"}));
     if(!inPeriod({y:+d.slice(0,4),m:+d.slice(5,7)},S.y,S.m)){ S.y=+d.slice(0,4); if(S.m) S.m=+d.slice(5,7); S.cal=null; }
     render(); confetti(false); toast(`✅ Записано на ${parts.length} части: ${eur(a)}`);
     $("#aSplit").checked=false; splitOn(false);
@@ -2088,7 +2190,7 @@ async function saveAdd(keep){
   const rep=$("#aRep").checked, past=d.slice(0,10)<=T.s;
   let k=null;
   if(!rep||past){
-    const r=mk({id:"u"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),d,...base,x:$("#aX").checked?1:0,src:"user"});
+    const r=mk({id:"u"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),d,...base,x:$("#aX").checked?1:0,nb:$("#aNb").checked?1:0,src:"user"});
     k="m"+d.slice(0,7); (ADDED[k]=ADDED[k]||[]).push(r);
     if(!inPeriod(r,S.y,S.m)){ S.y=r.y; if(S.m) S.m=r.m; S.cal=null; }
   }
@@ -2105,33 +2207,105 @@ $("#aAmt").addEventListener("keydown",e=>{ if(e.key==="Enter") saveAdd(false); }
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") $("#mAdd").classList.remove("open"); if(e.key==="n"&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&!$("#mAdd").classList.contains("open")){e.preventDefault();openAdd(false);} });
 
 /* ---------- IMPORT ---------- */
-$("#btnImp").onclick=()=>$("#fileImp").click();
-$("#fileImp").addEventListener("change",async e=>{
-  const f=e.target.files[0]; if(!f) return; e.target.value="";
-  if(!window.XLSX){ toast("Не успях да заредя четеца за Excel"); return; }
-  try{
-    const wb=XLSX.read(await f.arrayBuffer(),{type:"array"}); const sh=wb.Sheets[wb.SheetNames[0]];
-    const raw=XLSX.utils.sheet_to_json(sh,{header:1,raw:true,defval:""}); const head=raw[0].map(h=>String(h).trim().toLowerCase());
-    const ix=n=>head.indexOf(n); const iC=ix("category"),iA=ix("amount"),iT=ix("type"),iN=ix("note"),iD=ix("date");
-    let iL=head.findIndex(h=>h.startsWith("label")); if(iL<0&&head.length>Math.max(iC,iA,iT,iN,iD)+1) iL=head.length-1;
-    if(iA<0||iD<0){ toast("Файлът трябва да има колони amount и date (експорт от Wallet)"); return; }
-    const seen=new Set(allRows().map(r=>r.d.slice(0,16)+"|"+r.a.toFixed(2)+"|"+(r.n||"")));
-    let added=0,dup=0; const touched=new Set();
-    for(const row of raw.slice(1)){
-      let a=parseFloat(String(row[iA]).replace(",",".")); if(!a) continue;
-      const dv=row[iD]; const dt=typeof dv==="number"? new Date(Math.round((dv-25569)*864e5)) : new Date(String(dv)); if(isNaN(dt)) continue;
-      const d=`${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}T${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
-      const tp=String(row[iT]||"").toLowerCase(); const inc=(tp.includes("приход")||tp.includes("income"))?1:0; a=Math.abs(a);
-      const lbl=iL>=0?String(row[iL]||"").toLowerCase():""; let g=inc?"income":"other";
-      if(!inc) for(const k in LABEL_MAP) if(lbl.includes(k)){ g=LABEL_MAP[k]; break; }
-      const n=iN>=0?String(row[iN]||"").trim():""; const key=d+"|"+a.toFixed(2)+"|"+n;
-      if(seen.has(key)){dup++;continue;} seen.add(key);
-      const c=iC>=0?String(row[iC]||"").trim():"Други"; const x=(lbl.includes("извънред")||c==="Кредити, вноски")?1:0;
-      const k="m"+d.slice(0,7); (ADDED[k]=ADDED[k]||[]).push(mk({id:"i"+Date.now().toString(36)+added,d,a:Math.round(a*100)/100,inc,g,c,n,x,src:"import"})); touched.add(k); added++;
+// Reads Wallet (BudgetBakers) exports – the short one and the full history since 2005.
+// Amounts in leva are turned into euro at the fixed rate; months that already have records are skipped,
+// so the same file can be imported twice without doubling anything.
+const BGN_EUR=1.95583;
+const LBL_NUM={1:"car",2:"util",3:"pocket",4:"alex",6:"smoke",7:"home",8:"other",10:"credit"};
+function walletGroup(lbl,cat){
+  const l=String(lbl||"").toLowerCase();
+  for(const part of l.split(",")){ const m=part.trim().match(/^0?(\d{1,2})\s*\.\s*(.*)$/); if(!m) continue; const n=+m[1];
+    if(n===5) return /консуматив/.test(m[2])?"supplies":"food"; if(n===9) return /здрав/.test(m[2])?"health":"income"; if(LBL_NUM[n]) return LBL_NUM[n]; }
+  for(const k in LABEL_MAP) if(l.includes(k)) return LABEL_MAP[k];
+  return null;
+}
+function guessFromCat(c){ const x=String(c).toLowerCase();
+  if(/гориво|превозн|автомоб|паркинг|винетк|каско|гуми/.test(x)) return "car";
+  if(/ток|вода|парно|чез|evn|телефон|интернет|комунал|сметк/.test(x)) return "util";
+  if(/храна|обяд|закуска|вечеря|кафе|бар|ресторант|магазин|пазар/.test(x)) return "food";
+  if(/доктор|лекар|аптек|зъбо|болниц|уелнес/.test(x)) return "health";
+  if(/цигар/.test(x)) return "smoke"; if(/кредит|вноск/.test(x)) return "credit"; if(/домашни потреби|консуматив/.test(x)) return "supplies";
+  return "other"; }
+const IMP={files:[],skipMonths:true};
+async function readWalletFile(f){
+  const wb=XLSX.read(await f.arrayBuffer(),{type:"array"}); const sh=wb.Sheets[wb.SheetNames[0]];
+  const raw=XLSX.utils.sheet_to_json(sh,{header:1,raw:true,defval:""}); const head=(raw[0]||[]).map(h=>String(h).trim().toLowerCase());
+  const ix=n=>head.indexOf(n); const iC=ix("category"),iA=ix("amount"),iT=ix("type"),iN=ix("note"),iD=ix("date"),iCur=ix("currency"),iP=ix("payee"),iTr=ix("transfer");
+  let iL=head.findIndex(h=>h.startsWith("label")); if(iL<0&&head.length>Math.max(iC,iA,iT,iN,iD)+1) iL=head.length-1;
+  if(iA<0||iD<0) throw new Error("format");
+  const rows=[];
+  for(const row of raw.slice(1)){
+    let a=parseFloat(String(row[iA]).replace(",",".")); if(!a) continue;
+    if(iTr>=0&&/true|да|1/i.test(String(row[iTr]))) continue;   // transfers between own accounts
+    const dv=row[iD]; const dt=typeof dv==="number"? new Date(Math.round((dv-25569)*864e5)) : new Date(String(dv)); if(isNaN(dt)) continue;
+    const d=`${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}T${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+    const cur=iCur>=0?String(row[iCur]||"").trim().toUpperCase():"EUR", bgn=cur==="BGN";
+    const tp=String(row[iT]||"").toLowerCase(); const inc=(tp.includes("приход")||tp.includes("income"))?1:0;
+    a=Math.abs(a); if(bgn) a=a/BGN_EUR;
+    rows.push({d,a:Math.round(a*100)/100,inc,lbl:iL>=0?String(row[iL]||""):"",c:iC>=0?String(row[iC]||"").trim()||"Други":"Други",n:iN>=0?String(row[iN]||"").trim():"",bgn,payee:iP>=0?String(row[iP]||"").trim():""});
+  }
+  return rows;
+}
+function impPlan(){
+  // labels the files know for each Wallet category → used where a record has no label (older years)
+  const votes={}; for(const F of IMP.files) for(const r of F.rows){ if(r.inc) continue; const g=walletGroup(r.lbl,r.c); if(!g||g==="income") continue; const v=(votes[r.c]=votes[r.c]||{}); v[g]=(v[g]||0)+1; }
+  const learned={}; for(const c in votes) learned[c]=Object.entries(votes[c]).sort((a,b)=>b[1]-a[1])[0][0];
+  const have=allRowsAll(), haveM=new Set(have.map(r=>r.d.slice(0,7)));
+  const seen=new Set(have.map(r=>r.d.slice(0,16)+"|"+r.a.toFixed(2)+"|"+(r.n||""))), fileKeys=IMP.files.map(()=>new Set()), dayAmt=new Set(have.map(r=>r.d.slice(0,10)+"|"+r.a.toFixed(2)));
+  const out=[]; let skipM=0, dup=0, guessed=0, bgn=0; const skipSet=new Set();
+  IMP.files.forEach((F,fi)=>{ F.add=0;
+    for(const r of F.rows){
+      const m=r.d.slice(0,7);
+      if(IMP.skipMonths&&haveM.has(m)){ skipM++; skipSet.add(m); continue; }
+      const key=r.d.slice(0,16)+"|"+r.a.toFixed(2)+"|"+r.n;
+      // a duplicate = already in the app or in another of the chosen files (identical rows inside one file are real records)
+      if(seen.has(key)||fileKeys.some((S2,j)=>j!==fi&&S2.has(key))||(haveM.has(m)&&dayAmt.has(r.d.slice(0,10)+"|"+r.a.toFixed(2)))){ dup++; continue; } fileKeys[fi].add(key);
+      let g=r.inc?"income":walletGroup(r.lbl,r.c); if(g==="income"&&!r.inc) g=null;
+      if(!g){ g=learned[r.c]||guessFromCat(r.c); guessed++; }
+      const lb=r.lbl.toLowerCase(), x=(lb.includes("извънред")||r.c==="Кредити, вноски")?1:0;
+      if(r.bgn) bgn++;
+      out.push({d:r.d,a:r.a,inc:r.inc,g,c:r.c,n:r.n||r.payee,x}); F.add++;
     }
-    render(); toast(`📥 Импортирани ${added} записа${dup?` · ${dup} дубликата пропуснати`:""}`);
-    for(const k of touched) await saveMonth(k); setNote();
-  }catch(err){ toast("Не успях да прочета файла"); }
+  });
+  out.sort((a,b)=>a.d<b.d?-1:1);
+  return {out,skipM,dup,guessed,bgn,skipMonths:[...skipSet].sort()};
+}
+const ymLbl=s=>`${MS[+s.slice(5,7)-1]} ${s.slice(0,4)}`;
+function drawImp(){
+  const P=impPlan(), b=$("#impBody"), o=P.out;
+  const per=o.length?`${ymLbl(o[0].d)} – ${ymLbl(o[o.length-1].d)}`:"—", years=new Set(o.map(r=>r.d.slice(0,4))).size;
+  const inc=o.filter(r=>r.inc).reduce((a,r)=>a+r.a,0), exp=o.filter(r=>!r.inc).reduce((a,r)=>a+r.a,0);
+  b.innerHTML=`${IMP.files.map(F=>`<div class="imfile"><span style="font-size:20px">📄</span><div style="flex:1;min-width:0"><b>${esc(F.name)}</b><div class="note">${F.rows.length} реда · ${F.rows.length?ymLbl(F.rows[F.rows.length-1].d)+" – "+ymLbl(F.rows[0].d):""}${F.rows.some(r=>r.bgn)?" · има суми в лева":""}</div></div><span class="pill">${F.add} нови</span></div>`).join("")}
+    <div class="imsum">
+      <div><span class="note">Ще добавя</span><b style="color:var(--good)">${nf0.format(o.length)}</b><span class="note">записа · ${per}</span></div>
+      <div><span class="note">Приходи / разходи в тях</span><b>${eur(inc,0)}</b><span class="note">разходи ${eur(exp,0)}</span></div>
+      <div><span class="note">Превърнати от лева</span><b>${nf0.format(P.bgn)}</b><span class="note">по 1,95583 лв за 1 €</span></div>
+      <div><span class="note">Пропуснати</span><b>${nf0.format(P.skipM+P.dup)}</b><span class="note">${P.skipM?`${P.skipM} в месеци, които вече имаш`:""}${P.skipM&&P.dup?" · ":""}${P.dup?`${P.dup} дубликата`:""}${!P.skipM&&!P.dup?"няма":""}</span></div>
+    </div>
+    ${P.guessed?`<p class="note">ℹ️ ${nf0.format(P.guessed)} записа нямат етикет (по-старите години) — категорията им е взета по подкатегорията, както е в другите ти записи.</p>`:""}
+    ${P.skipMonths.length?`<p class="note">Месеци, които вече имаш и пропускам: ${P.skipMonths.length>8?`${ymLbl(P.skipMonths[0])} – ${ymLbl(P.skipMonths[P.skipMonths.length-1])} (${P.skipMonths.length} месеца)`:P.skipMonths.map(ymLbl).join(", ")}</p>`:""}
+    <label class="swl" style="margin:10px 0">Пропускай месеците, които вече имат записи<input type="checkbox" class="sw" id="impSkip" ${IMP.skipMonths?"checked":""}></label>
+    <p class="note">Записите отиват в Google Таблицата ти (при много записи — на няколко порции, остави страницата отворена, докато горе пише „☁️ записано“).</p>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" id="impNo">Отказ</button><button class="btn primary" id="impGo" ${o.length?"":"disabled"}>📥 Добави ${nf0.format(o.length)} записа</button></div>`;
+  $("#impSkip").onchange=e=>{ IMP.skipMonths=e.target.checked; drawImp(); };
+  $("#impNo").onclick=()=>$("#mImp").classList.remove("open");
+  $("#impGo").onclick=()=>{ const t=Date.now().toString(36); const touched=new Set();
+    o.forEach((r,i)=>{ const k="m"+r.d.slice(0,7); (ADDED[k]=ADDED[k]||[]).push(mk({id:"h"+t+i.toString(36),...r,src:"wallet"})); touched.add(k); });
+    $("#mImp").classList.remove("open"); render(); confetti(o.length>500);
+    toast(`📥 Добавени ${nf0.format(o.length)} записа${years>1?` · ${years} години история`:""}`+(o.length>500?" — виж раздел „📜 История“":""));
+    scheduleSync(); setNote(); };
+}
+$("#btnImp").onclick=()=>$("#fileImp").click();
+$("#impX").onclick=()=>$("#mImp").classList.remove("open");
+$("#mImp").addEventListener("click",e=>{ if(e.target.id==="mImp") $("#mImp").classList.remove("open"); });
+$("#fileImp").addEventListener("change",async e=>{
+  const fs=[...e.target.files]; e.target.value=""; if(!fs.length) return;
+  if(!window.XLSX){ toast("Не успях да заредя четеца за Excel"); return; }
+  toast("📥 Чета файла…"); IMP.files=[];
+  for(const f of fs){ try{ IMP.files.push({name:f.name,rows:await readWalletFile(f)}); }
+    catch(err){ toast(err.message==="format"?`„${f.name}“: трябват колони amount и date (експорт от Wallet)`:`Не успях да прочета „${f.name}“`); } }
+  if(!IMP.files.length) return;
+  drawImp(); $("#mImp").classList.add("open");
 });
 
 /* ---------- АВТОМОБИЛ ---------- */
@@ -2305,10 +2479,94 @@ $("#pConnBtn").onclick=()=>{ $("#mSet").classList.remove("open"); showSetup(true
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") $("#mSet").classList.remove("open"); });
 applyPrefs(true);
 
+/* ---------- ИСТОРИЯ (all years) ---------- */
+function renderHistory(){
+  const box=$("#hsBody"), all=allRows().filter(r=>!(S.x&&r.x));
+  const ys=[...new Set(all.map(r=>r.y))].sort((a,b)=>a-b);
+  if(ys.length<2){ box.innerHTML=`<div class="card"><h2>📜 История</h2><p class="sub">Тук се вижда цялата ти финансова история година по година. Натисни „📥 Импорт“ горе и избери пълния експорт от Wallet (ALL_wallet_records.xlsx) — сумите в лева се превръщат в евро автоматично.</p></div>`; return; }
+  const T=todayParts(), Y={}; ys.forEach(y=>Y[y]={inc:0,exp:0,sal:0,salM:new Set(),ms:new Set(),g:{},food:0});
+  let first=all[0];
+  for(const r of all){ if(r.d<first.d) first=r; const o=Y[r.y]; o.ms.add(r.m);
+    if(r.inc){ o.inc+=r.a; if(/salary/.test(incLine(r))){ o.sal+=r.a; o.salM.add(r.m); } }
+    else { o.exp+=r.a; o.g[r.g]=(o.g[r.g]||0)+r.a; if(r.g==="food"||r.g==="supplies") o.food+=r.a; } }
+  const tot={inc:0,exp:0}; ys.forEach(y=>{ tot.inc+=Y[y].inc; tot.exp+=Y[y].exp; });
+  const saved=tot.inc-tot.exp, yrsN=T.y-first.y+(T.m-first.m)/12;
+  // salary: first one ever vs the latest full month
+  const sals=all.filter(r=>r.inc&&/salary/.test(incLine(r))).sort((a,b)=>a.d<b.d?-1:1);
+  const fs=sals[0]; const lastM=sals.length?sals[sals.length-1].d.slice(0,7):""; const nowSal=sals.filter(r=>r.d.startsWith(lastM)).reduce((a,r)=>a+r.a,0);
+  const full=ys.filter(y=>Y[y].ms.size>=10);   // years with (almost) every month
+  const avgSal=y=>Y[y].salM.size?Y[y].sal/Y[y].salM.size:0;
+  // facts
+  // early years hold monthly lump sums; "detailed" = the first year with day-to-day records
+  const cnt={}; all.forEach(r=>cnt[r.y]=(cnt[r.y]||0)+1); const det=ys.find(y=>cnt[y]>=300)||ys[0];
+  const exps=all.filter(r=>!r.inc), big=exps.filter(r=>r.y>=det).reduce((m,r)=>!m||r.a>m.a?r:m,null);
+  const mon={}; exps.forEach(r=>{ const k=r.d.slice(0,7); mon[k]=(mon[k]||0)+r.a; });
+  const monTop=Object.entries(mon).sort((a,b)=>b[1]-a[1])[0];
+  const rateOf=y=>Y[y].inc?(Y[y].inc-Y[y].exp)/Y[y].inc:0;
+  const bestY=full.slice().sort((a,b)=>rateOf(b)-rateOf(a))[0], costY=full.slice().sort((a,b)=>Y[b].exp-Y[a].exp)[0];
+  const life=g=>exps.filter(r=>r.g===g).reduce((a,r)=>a+r.a,0), since=g=>{ const r=exps.filter(x=>x.g===g).sort((a,b)=>a.d<b.d?-1:1)[0]; return r?r.y:""; };
+  const notes={}; exps.forEach(r=>{ const n=(r.n||"").trim().toLowerCase(); if(n.length>2) notes[n]=(notes[n]||0)+1; });
+  const topN=Object.entries(notes).sort((a,b)=>b[1]-a[1])[0];
+  const foodY=full.filter(y=>Y[y].g.food||Y[y].g.supplies), fA=foodY[0], fB=foodY[foodY.length-1], fpm=y=>Y[y].food/Y[y].ms.size;
+  const days=Math.max(1,Math.round((new Date(T.s)-new Date(first.d.slice(0,10)))/864e5));
+  const F=[
+    ["🗓️","Записваш от",`${MONTHS[first.m-1].toLowerCase()} ${first.y}`,`${nf0.format(all.length)} записа · ${nf0.format(days)} дни`],
+    fs?["📈","Заплатата нарасна",`×${nf1(nowSal/fs.a)}`,`от ${eur(fs.a,0)} (${MS[fs.m-1]} ${fs.y}) до ${eur(nowSal,0)} на месец`]:null,
+    bestY!=null?["🐷","Най-пестелива година",String(bestY),`спестени ${nf0.format(rateOf(bestY)*100)}% от приходите · ${eur(Y[bestY].inc-Y[bestY].exp,0)}`]:null,
+    costY!=null?["💸","Най-скъпа година",String(costY),`похарчени ${eur(Y[costY].exp,0)}`]:null,
+    monTop?["🔥","Месецът с най-много разходи",ymLbl(monTop[0]),eur(monTop[1],0)]:null,
+    big?["🏷️","Най-голям единичен разход",eur(big.a,0),`${esc(big.n||big.c)} · ${pad(big.dd)}.${pad(big.m)}.${big.y}`]:null,
+    fA&&fB&&fA!==fB?["🛒","Храната на месец",`${fpm(fB)>fpm(fA)?"+":""}${nf0.format((fpm(fB)/fpm(fA)-1)*100)}%`,`${eur(fpm(fA),0)} през ${fA} → ${eur(fpm(fB),0)} през ${fB}`]:null,
+    life("car")?["🚗","Колата досега",eur(life("car"),0),`от ${since("car")} г.`]:null,
+    life("alex")?["🧒","За Алекс досега",eur(life("alex"),0),`от ${since("alex")} г.`]:null,
+    life("smoke")?["🚬","Цигари досега",eur(life("smoke"),0),`от ${since("smoke")} г. · ${eur(life("smoke")/Math.max(1,(T.y-since("smoke")+1)),0)} на година`]:null,
+    topN?["🛍️","Най-честата бележка",esc(topN[0].replace(/^./,c=>c.toUpperCase())),`${nf0.format(topN[1])} пъти`]:null,
+    ["☕","Средно на ден",eur(tot.exp/days,0),"разходи за целия период"]
+  ].filter(Boolean);
+  // heat map year × month
+  const hm={}; let hmax=1; exps.forEach(r=>{ const k=r.y+"-"+r.m; hm[k]=(hm[k]||0)+r.a; }); Object.values(hm).forEach(v=>hmax=Math.max(hmax,v));
+  const cells=ys.slice().reverse().map(y=>`<tr><td class="y">${y}</td>${MS.map((n,i)=>{ const v=hm[y+"-"+(i+1)]||0; const a=v?0.08+0.82*Math.pow(v/hmax,.8):0;
+    return `<td style="background:${v?tint("--s1",a):"var(--surface-2)"};color:${a>.55?"#fff":"var(--text)"}" title="${MONTHS[i]} ${y}: ${eur(v,0)}">${v?(v>=1000?nf1(v/1000)+"k":nf0.format(v)):""}</td>`; }).join("")}</tr>`).join("");
+  // lifetime top sub-categories
+  const sub={}; exps.forEach(r=>{ const k=r.g+"|"+r.c; sub[k]=(sub[k]||0)+r.a; }); const subs=Object.entries(sub).sort((a,b)=>b[1]-a[1]).slice(0,12), smax=subs.length?subs[0][1]:1;
+  box.innerHTML=`<div class="kpis section" style="margin-top:0">
+      <div class="card kpi"><div class="lbl"><div class="ic" style="background:${tint("--s1",.16)}">📜</div>Години история</div><div class="big" data-count="${Math.round(yrsN)}">${nf0.format(yrsN)}</div><div class="foot">от ${MONTHS[first.m-1].toLowerCase()} ${first.y} · ${nf0.format(all.length)} записа</div></div>
+      <div class="card kpi"><div class="lbl"><div class="ic" style="background:${tint("--inc",.16)}">💼</div>Изкарани общо</div><div class="big inc" data-count="${Math.round(tot.inc)}" data-suf=" €">${eur(tot.inc,0)}</div><div class="foot">средно ${eur(tot.inc/Math.max(1,yrsN),0)} на година</div></div>
+      <div class="card kpi"><div class="lbl"><div class="ic" style="background:${tint("--exp",.16)}">🧾</div>Похарчени общо</div><div class="big" data-count="${Math.round(tot.exp)}" data-suf=" €">${eur(tot.exp,0)}</div><div class="foot">средно ${eur(tot.exp/Math.max(1,yrsN)/12,0)} на месец</div></div>
+      <div class="card kpi"><div class="lbl"><div class="ic" style="background:${tint("--good",.16)}">🐷</div>Спестени общо</div><div class="big" style="color:${saved>=0?"var(--good)":"var(--bad)"}" data-count="${Math.round(saved)}" data-suf=" €" data-sign="1">${eur(saved,0)}</div><div class="foot">${nf0.format(tot.inc?saved/tot.inc*100:0)}% от всичко изкарано</div></div></div>
+    <div class="hsfacts section">${F.map((f,i)=>`<div class="hsfact" style="animation-delay:${i*40}ms"><div class="e">${f[0]}</div><span class="note">${f[1]}</span><div class="v">${f[2]}</div><span class="note">${f[3]}</span></div>`).join("")}</div>
+    <div class="two section">
+      <div class="card"><h2>Приходи и разходи по години</h2><p class="sub">${S.x?"Без извънредните движения. ":""}Натисни година, за да я отвориш в таблото.</p><div class="legend"><span><i style="background:var(--inc)"></i>Приходи</span><span><i style="background:var(--exp)"></i>Разходи</span></div><div class="chartbox"><canvas id="chHsFlow"></canvas></div></div>
+      <div class="card"><h2>Спестено по години</h2><p class="sub">Колко е останало от приходите всяка година.</p><div class="chartbox"><canvas id="chHsSave"></canvas></div></div>
+    </div>
+    <div class="card section"><h2>За какво отиват парите — година по година</h2><p class="sub">По категории. ${det>ys[0]?`Преди ${det} г. записите са общи суми, затова са предимно в „Други“.`:""}</p><div class="legend" id="hsCatLg"></div><div class="chartbox" style="height:360px"><canvas id="chHsCat"></canvas></div></div>
+    <div class="two section">
+      <div class="card"><h2>Средна заплата на месец</h2><p class="sub">Сбор от заплатите, разделен на месеците със заплата.</p><div class="chartbox"><canvas id="chHsSal"></canvas></div></div>
+      <div class="card"><h2>Храни и консумативи на месец</h2><p class="sub">Средно за месец — тук се вижда поскъпването.</p><div class="chartbox"><canvas id="chHsFood"></canvas></div></div>
+    </div>
+    <div class="card section"><h2>Карта на разходите</h2><p class="sub">Всяко квадратче е месец — колкото по-тъмно, толкова повече разходи.</p><div class="scroll"><table class="hmap"><tr><th></th>${MS.map(m=>`<th>${m}</th>`).join("")}</tr>${cells}</table></div></div>
+    <div class="card section"><h2>🏆 Топ подкатегории за всички години</h2>${subs.map(([k,v])=>{ const [g,c]=k.split("|"); return `<div class="crow" style="grid-template-columns:minmax(120px,1.2fr) 2fr 110px;align-items:center"><span>${dot(g)}${esc(c)}</span><div style="height:10px;border-radius:6px;background:var(--surface-2);overflow:hidden"><div style="width:${v/smax*100}%;height:100%;background:${gcol(g)};border-radius:6px"></div></div><span class="v" style="text-align:right">${eur(v,0)}</span></div>`; }).join("")}</div>`;
+  const lab=ys.map(String), o=baseOpts();
+  chart("chHsFlow",{type:"bar",data:{labels:lab,datasets:[barDS("Приходи",ys.map(y=>Y[y].inc),css("--inc")),barDS("Разходи",ys.map(y=>Y[y].exp),css("--exp"))]},
+    options:{...o,onClick:(e,el)=>{ if(!el.length) return; S.y=ys[el[0].index]; S.m=0; S.cal=null; setTab("ov"); }}});
+  const B=ys.map(y=>Y[y].inc-Y[y].exp);
+  chart("chHsSave",{type:"bar",data:{labels:lab,datasets:[{...barDS("Спестено",B,B.map(v=>v>=0?css("--good"):css("--bad"))),borderRadius:4}]},
+    options:{...o,plugins:{...o.plugins,tooltip:{callbacks:{label:c=>` ${eur(c.parsed.y,0)} · ${nf0.format(rateOf(ys[c.dataIndex])*100)}% от приходите`}}}}});
+  const gs=EXP_KEYS.filter(g=>ys.some(y=>Y[y].g[g]));
+  $("#hsCatLg").innerHTML=gs.map(g=>`<span><i style="background:${gcol(g)}"></i>${esc(short(g))}</span>`).join("");
+  chart("chHsCat",{type:"bar",data:{labels:lab,datasets:gs.map(g=>({label:GROUPS[g].n,data:ys.map(y=>Y[y].g[g]||0),backgroundColor:gcol(g),borderColor:css("--surface"),borderWidth:1,maxBarThickness:34}))},
+    options:{...o,scales:{x:{...o.scales.x,stacked:true},y:{...o.scales.y,stacked:true}}}});
+  const line=(id,label,data,col)=>chart(id,{type:"line",data:{labels:lab,datasets:[{label,data,borderColor:col,backgroundColor:col,borderWidth:2,pointRadius:4,pointHoverRadius:6,pointBorderColor:css("--surface"),pointBorderWidth:2,tension:.3,spanGaps:true}]},options:o});
+  line("chHsSal","Средна заплата",ys.map(y=>avgSal(y)||null),css("--inc"));
+  line("chHsFood","Храни и консумативи",ys.map(y=>Y[y].g.food||Y[y].g.supplies?fpm(y):null),gcol("food"));
+  animateCounts(box);
+}
+const nf1=v=>new Intl.NumberFormat("bg-BG",{maximumFractionDigits:1}).format(v);
+
 /* ---------- tabs ---------- */
 function setTab(t){ S.tab=t; document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
-  ["ov","rp","cp","rc","rr","bg","ck","gl","au"].forEach(k=>$("#t-"+k).classList.toggle("hidden",k!==t));
-  const noPer=["rc","rr","ck","gl","au"].includes(t); $("#selY").classList.toggle("hidden",noPer); $("#selM").classList.toggle("hidden",noPer);
+  ["ov","rp","cp","rc","rr","bg","ck","gl","au","hs"].forEach(k=>$("#t-"+k).classList.toggle("hidden",k!==t));
+  const noPer=["rc","rr","ck","gl","au","hs"].includes(t); $("#selY").classList.toggle("hidden",noPer); $("#selM").classList.toggle("hidden",noPer);
   window.scrollTo({top:0}); render(); }
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 $("#selY").addEventListener("change",e=>{S.y=+e.target.value; if(S.m&&!hasData(S.y,S.m)&&!(S.y===todayParts().y&&S.m<=todayParts().m)) S.m=0; S.sel=null; S.cal=null; render();});
@@ -2318,7 +2576,7 @@ $("#chkAll").addEventListener("change",e=>{S.all=e.target.checked; render();});
 function render(){
   if(!years().includes(S.y)) S.y=years()[0];
   syncTop(); renderPending("pendBox"); renderAutoAlert(); if(storeMode==="sheets") setNote();
-  if(S.tab==="ov") renderDashboard(); else if(S.tab==="rp") renderReports(); else if(S.tab==="cp") renderCompare(); else if(S.tab==="rr") renderRecurring(); else if(S.tab==="bg") renderBudget(); else if(S.tab==="ck") renderCheck(); else if(S.tab==="gl"){ renderGoals(); renderLoans(); } else if(S.tab==="au") renderAuto(); else renderRecords();
+  if(S.tab==="ov") renderDashboard(); else if(S.tab==="rp") renderReports(); else if(S.tab==="cp") renderCompare(); else if(S.tab==="rr") renderRecurring(); else if(S.tab==="bg") renderBudget(); else if(S.tab==="ck") renderCheck(); else if(S.tab==="gl"){ renderGoals(); renderLoans(); } else if(S.tab==="au") renderAuto(); else if(S.tab==="hs") renderHistory(); else renderRecords();
 }
 { const T=todayParts(); S.y=T.y; S.m=T.m; }
 initStore();
