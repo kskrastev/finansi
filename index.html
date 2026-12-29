@@ -315,6 +315,8 @@ h2{font-weight:700}
 nav.tabs button{border-radius:999px;transition:background .2s,color .2s,transform .15s}
 nav.tabs button.on{background:var(--text);color:var(--bg);box-shadow:none}
 nav.tabs button:hover{transform:translateY(-1px)}
+nav.tabs{flex-wrap:wrap;overflow:visible;gap:4px}nav.tabs button{padding:7px 12px;font-size:14px}
+@media(max-width:700px){nav.tabs button{padding:6px 9px;font-size:13px}}
 .btn,.toggle,select{border-radius:999px}
 .btn{transition:transform .12s,border-color .2s}
 .btn.primary{background:linear-gradient(160deg,#9F8BFF,#5B3FD9);border:0;color:#fff;box-shadow:0 8px 18px rgba(91,63,217,.3),inset 0 2px 0 rgba(255,255,255,.3)}
@@ -501,9 +503,9 @@ th{position:static;text-transform:none;letter-spacing:0}*{min-width:0}.lx-sec>.c
   <nav class="tabs" id="tabs">
     <button data-t="ov" class="on">🏠 Табло</button>
     <button data-t="bg">💰 Бюджет</button>
+    <button data-t="rc">📋 Записи</button>
     <button data-t="gl">🎯 Цели и кредити</button>
     <button data-t="au">🚗 Автомобил <span class="badge hidden" id="auBadge"></span></button>
-    <button data-t="rc">📋 Записи</button>
     <button data-t="rr">🔁 Повтарящи се <span class="badge hidden" id="pendBadge"></span></button>
     <button data-t="ck">🔎 Проверка</button>
     <button data-t="rp">📊 Отчети</button>
@@ -594,9 +596,9 @@ th{position:static;text-transform:none;letter-spacing:0}*{min-width:0}.lx-sec>.c
         <label>Подкатегория<select id="rC"></select></label>
         <label>Тип<select id="rT"><option value="">Всички</option><option value="0">Разходи</option><option value="1">Приходи</option><option value="nb">🏢 Извън бюджета</option></select></label>
       </div>
-      <div class="gchips" id="rcChips"></div>
+      <div class="gchips hidden" id="rcChips"></div>
       <div class="mvbar hidden" id="mvBar"></div>
-      <p class="sub" id="rcSum"></p>
+      <p class="sub hidden" id="rcSum"></p>
       <div style="max-height:70vh;overflow:auto"><table id="rcTable"></table></div>
       <div style="text-align:center;margin-top:10px"><button class="btn" id="rcMore">Покажи още</button></div>
     </div>
@@ -689,7 +691,7 @@ th{position:static;text-transform:none;letter-spacing:0}*{min-width:0}.lx-sec>.c
     <div id="aSplitBox" class="hidden"></div>
     <label class="rpt" id="repRow"><input type="checkbox" id="aRep"> 🔁 Повтаря се всеки месец <span class="note" id="aRepHint" style="font-weight:500"></span></label>
     <label class="rpt"><input type="checkbox" id="aX"> ⚡ Извънреден <span class="note" style="font-weight:500">— скрива се с „Без извънредни“</span></label>
-    <label class="rpt"><input type="checkbox" id="aNb"> 🏢 Не е от семейния бюджет <span class="note" style="font-weight:500">— напр. за входа или училището, връщат ми се. Остава в Записи (сиво), но не влиза в сметките</span></label>
+    <label class="rpt"><input type="checkbox" id="aNb"> <span style="white-space:nowrap">🏢 Извън семейния бюджет</span> <span class="note" style="font-weight:500">— вход, училище… Остава сиво в Записи, не влиза в сметките</span></label>
     <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end">
       <button class="btn danger hidden" id="addDel" style="margin-right:auto">🗑 Изтрий</button>
       <button class="btn" id="addMore">Запази и още един</button>
@@ -766,7 +768,8 @@ const bKey = g=> g==="supplies"?"food":g;
 function limitFor(k,ymS){ // monthly limit of budget line k in month "YYYY-MM", incl. one-month transfers
   let v=+(PLAN.saved.exp[k]||0); for(const t of (PLAN.tr||[])){ if(t.ym!==ymS) continue; if(t.to===k) v+=t.a; if(t.from===k) v-=t.a; } return v; }
 const bTotal = o=>Object.values(o).reduce((a,v)=>a+(+v||0),0);
-function baseView(){ if(!BASEV){ BASEV=[]; for(const r of BASE){ const e=EDITS[r.id]; if(!e){BASEV.push(r);continue;} if(e.del) continue; BASEV.push(mk({...r,...e,id:r.id,src:"base",edited:1})); } } return BASEV; }
+const isBase=id=>BASE.some(b=>b.id===id);
+function baseView(){ if(!BASEV){ BASEV=[]; for(const r of BASE){ const e=EDITS[r.id]; if(!e){BASEV.push(r);continue;} if(e.del) continue; BASEV.push(mk({...r,...e,id:r.id,edited:1})); } } return BASEV; }
 function mk(r){ r.y=+r.d.slice(0,4); r.m=+r.d.slice(5,7); r.dd=+r.d.slice(8,10); return r; }
 // allRowsAll – everything, incl. records marked "извън бюджета" (shown greyed in Записи, used by Проверка and the sync)
 function allRowsAll(){ const out=baseView().slice(); for(const k in ADDED) for(const r of ADDED[k]) out.push(r); return out; }
@@ -835,7 +838,7 @@ let LOANS = {items:[]};  // loans: {id,name,P,rate,n,start,ins,fee} + от им�
 const saveGoals=()=>saveDoc("goals",{items:GOALS.items});
 const saveLoans=()=>saveDoc("loans",{items:LOANS.items});
 async function saveMonth(k){ scheduleSync(); }
-const saveRec=()=>saveDoc("recurring",{items:REC.items,done:REC.done});
+const saveRec=()=>saveDoc("recurring",{items:REC.items,done:REC.done,dismiss:REC.dismiss||[],seed6:REC.seed6||0});
 const pj=s=>{ try{ return JSON.parse(s); }catch(e){ return null; } };
 async function initStore(){
   render();
@@ -848,10 +851,10 @@ async function initStore(){
     const D=j.docs||{}, p=pj(D.plan), b=pj(D.budgets), rc=pj(D.recurring), t=pj(D.templates), ig=pj(D.ignored);
     if(p&&p.saved){ PLAN={cur:p.cur||JSON.parse(JSON.stringify(p.saved)),saved:p.saved,tr:Array.isArray(p.tr)?p.tr:[]}; }
     if(b&&b.items) BUD={items:b.items,sample:!!b.sample};
-    if(rc&&Array.isArray(rc.items)) REC={items:rc.items,done:rc.done||{}};
+    if(rc&&Array.isArray(rc.items)) REC={items:rc.items,done:rc.done||{},dismiss:rc.dismiss||[],seed6:rc.seed6||0};
     if(t&&t.map) TPLS=t.map; if(ig&&ig.map) IGN=ig.map;
     const go=pj(D.goals), lo=pj(D.loans); if(go&&Array.isArray(go.items)) GOALS={items:go.items}; if(lo&&Array.isArray(lo.items)) LOANS={items:lo.items}; loadAuto(pj(D.auto));
-    storeMode="sheets"; showSetup(false); setSync("ok");
+    storeMode="sheets"; showSetup(false); setSync("ok"); seedRec6();
     { const T=todayParts(); S.y=T.y; S.m=hasData(T.y,T.m)?T.m:(monthsWithData(T.y).slice(-1)[0]||0); if(!hasData(S.y,0)){ const y=years().find(y=>hasData(y,0)); if(y){S.y=y;S.m=monthsWithData(y).slice(-1)[0];} } S.cal=null; }
     setNote(); if(PREFS.start&&PREFS.start!=="ov") setTab(PREFS.start); else render();
   }catch(e){ storeMode="none"; setSync("off"); showSetup(true,"Няма връзка с Google Таблицата: "+e.message); setNote(); }
@@ -1653,7 +1656,7 @@ function upcomingIn(y,m){ // template days in a month that are still in the futu
   return res;
 }
 async function approve(p,amt){
-  const a=Math.round((amt>0?amt:p.t.a)*100)/100;
+  const a=Math.round((amt>0?amt:p.t.a)*100)/100; if(!(a>0)){ toast("Въведи сумата преди да одобриш"); return; }
   const r=mk({id:"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),d:p.ds+"T09:00",a,inc:p.t.inc,g:p.t.g,c:p.t.c,n:p.t.n,x:0,src:"rec",rec:p.t.id});
   const k="m"+p.ds.slice(0,7); (ADDED[k]=ADDED[k]||[]).push(r); REC.done[p.key]="ok";
   render(); confetti(false); toast(`✅ Одобрено: ${GROUPS[r.g].i} ${r.n||r.c} ${eur(a)}`);
@@ -1677,15 +1680,24 @@ function renderPending(boxId){
 function suggestions(){
   const m={};
   for(const r of baseView().concat(...Object.values(ADDED))){ if(r.src==="rec"||r.x) continue; const k=r.g+"|"+r.c+"|"+(r.n||"").trim().toLowerCase(); (m[k]=m[k]||[]).push(r); }
-  const have=new Set(REC.items.map(t=>t.g+"|"+t.c+"|"+(t.n||"").trim().toLowerCase()));
+  const have=new Set(REC.items.map(t=>t.g+"|"+t.c+"|"+(t.n||"").trim().toLowerCase()).concat(REC.dismiss||[]));
   const out=[];
   for(const k in m){ if(have.has(k)) continue; const L=m[k].sort((a,b)=>a.d.localeCompare(b.d)); const months=new Set(L.map(r=>r.d.slice(0,7)));
     if(months.size<5 || L.length>months.size*1.5) continue;
     const last=L.slice(-3).map(r=>r.a), mx=Math.max(...last), mn=Math.min(...last); if(mn<=0||mx/mn>1.15) continue;
     const days=L.map(r=>r.dd).sort((a,b)=>a-b);
-    out.push({g:L[0].g,c:L[0].c,n:L[L.length-1].n,inc:L[0].inc,a:Math.round(last.reduce((s,v)=>s+v,0)/last.length*100)/100,day:days[Math.floor(days.length/2)],months:months.size});
+    out.push({k,g:L[0].g,c:L[0].c,n:L[L.length-1].n,inc:L[0].inc,a:Math.round(last.reduce((s,v)=>s+v,0)/last.length*100)/100,day:days[Math.floor(days.length/2)],months:months.size});
   }
   return out.sort((a,b)=>b.a-a.a).slice(0,10);
+}
+// one-time: empty (0 €) monthly templates to be filled in later
+async function seedRec6(){
+  if(REC.seed6) return;
+  const U=["ЧЕЗ (Кр. Поляна 118)","ЧЕЗ (Зайчар 124)","Топлофикация (Кр. Поляна 118)","Топлофикация (Зайчар 124)","Интернет+ТВ (Зайчар 124)","Вода (Кр. Поляна 118)","Вода (Зайчар 124)","GSM - Прототип","Вход такса (Кр. Поляна 118)","Вход такса (Зайчар 124)"];
+  const L=U.map(c=>({g:"util",c,day:15})).concat([{g:"smoke",c:"Цигари",day:1},{g:"credit",c:"Кредит",day:10},{g:"pocket",c:"Джобни",day:1},{g:"car",c:"Автомобил",day:1}]);
+  const have=new Set(REC.items.map(t=>t.g+"|"+t.c)), T=todayParts(), st=T.m===12?`${T.y+1}-01`:`${T.y}-${pad(T.m+1)}`;
+  L.forEach((o,i)=>{ if(have.has(o.g+"|"+o.c)) return; REC.items.push({id:"t"+Date.now().toString(36)+i,a:0,inc:0,g:o.g,c:o.c,n:"",day:o.day,start:st,on:true}); });
+  REC.seed6=1; await saveRec(); render();
 }
 async function addTemplate(o,doneNow){
   const T=todayParts(); const t={id:"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),a:o.a,inc:o.inc,g:o.g,c:o.c,n:o.n||"",day:o.day,start:o.start||`${T.y}-${pad(T.m)}`,on:true};
@@ -1703,14 +1715,15 @@ function renderRecurring(){
       <button class="btn hide-s" data-tp="${i}" title="${t.on?"Пауза":"Пусни"}">${t.on?"⏸️":"▶️"}</button>
       <button class="btn" data-tx="${i}" title="Изтрий">🗑</button></div>`;}).join("")
     : `<div class="empty">Още няма повтарящи се записи. Добави от бутона горе, от „🔁 Повтаря се“ при нов запис, или от предложенията долу.</div>`;
-  tl.querySelectorAll("[data-ta]").forEach(el=>el.onchange=()=>{const v=parseFloat(el.value.replace(/\s/g,"").replace(",","."));if(v>0){REC.items[+el.dataset.ta].a=v;saveRec();render();}});
+  tl.querySelectorAll("[data-ta]").forEach(el=>el.onchange=()=>{const v=parseFloat(el.value.replace(/\s/g,"").replace(",","."));if(v>=0){REC.items[+el.dataset.ta].a=v;saveRec();render();}});
   tl.querySelectorAll("[data-td]").forEach(el=>el.onchange=()=>{const v=Math.max(1,Math.min(31,parseInt(el.value)||1));REC.items[+el.dataset.td].day=v;saveRec();render();});
   tl.querySelectorAll("[data-tp]").forEach(el=>el.onclick=()=>{const t=REC.items[+el.dataset.tp];t.on=!t.on;saveRec();render();});
   tl.querySelectorAll("[data-tx]").forEach(el=>el.onclick=()=>{ if(el.dataset.sure){ REC.items.splice(+el.dataset.tx,1); saveRec(); render(); toast("Изтрит — вече направените записи остават"); } else { el.dataset.sure="1"; el.textContent="Сигурен?"; setTimeout(()=>{el.textContent="🗑";delete el.dataset.sure;},3000);} });
   const sg=suggestions();
   $("#sugList").innerHTML = sg.length? sg.map((s,i)=>`<div class="tpl">${gico(s.g)}<div><b>${esc(s.n||s.c)}</b><div class="note">${esc(GROUPS[s.g].n)} · ${esc(s.c)} · в ${s.months} месеца, около ${s.day}-то число</div></div>
-      <b style="text-align:right" class="${s.inc?"inc":""}">${eur(s.a)}</b><span class="hide-s"></span><span class="hide-s"></span><button class="btn" data-sg="${i}">＋ Добави</button></div>`).join("")
+      <b style="text-align:right" class="${s.inc?"inc":""}">${eur(s.a)}</b><span class="hide-s"></span><button class="btn" data-sgx="${i}" title="Махни предложението">✕</button><button class="btn" data-sg="${i}">＋ Добави</button></div>`).join("")
     : `<div class="empty">Няма други очевидни повтарящи се записи.</div>`;
+  $("#sugList").querySelectorAll("[data-sgx]").forEach(b=>b.onclick=async()=>{ (REC.dismiss=REC.dismiss||[]).push(sg[+b.dataset.sgx].k); render(); toast("Предложението е махнато"); await saveRec(); });
   $("#sugList").querySelectorAll("[data-sg]").forEach(b=>b.onclick=async()=>{ const s=sg[+b.dataset.sg]; const T2=todayParts();
     // this month already recorded in history? then start from next month
     const already=allRows().some(r=>r.g===s.g&&r.c===s.c&&(r.n||"").trim().toLowerCase()===(s.n||"").trim().toLowerCase()&&r.y===T2.y&&r.m===T2.m);
@@ -1928,7 +1941,7 @@ function renderRecords(){
     $("#mvGo").onclick=async()=>{ const b=$("#mvGo"); if(!b.dataset.sure){ b.dataset.sure="1"; b.textContent=`Сигурен? ${rows.length} записа`; return; }
       const g=$("#mvG").value, c=$("#mvC").value, months=new Set(); let be=false;
       for(const r of rows){ const f={g}; if(c) f.c=c;
-        if(r.src==="base"){ const o=BASE.find(x=>x.id===r.id), p={...(EDITS[r.id]||{}),...f}; for(const k in p) if(p[k]===o[k]) delete p[k]; if(Object.keys(p).length) EDITS[r.id]=p; else delete EDITS[r.id]; be=true; }
+        if(isBase(r.id)){ const o=BASE.find(x=>x.id===r.id), p={...(EDITS[r.id]||{}),...f}; for(const k in p) if(p[k]===o[k]) delete p[k]; if(Object.keys(p).length) EDITS[r.id]=p; else delete EDITS[r.id]; be=true; }
         else { const loc=findAdded(r.id); if(loc){ Object.assign(ADDED[loc[0]][loc[1]],f); months.add(loc[0]); } } }
       BASEV=null; R.g=g; R.c=c||""; render(); toast(`↪ ${rows.length} записа преместени в ${GROUPS[g].n}`);
       if(be) await saveEdits(); for(const k of months) await saveMonth(k); };
@@ -2098,7 +2111,7 @@ async function saveEdit(){
   const dv=$("#aDate").value, d=(!dv||dv===editR.d.slice(0,10))?editR.d:withTime(dv);
   const f={a:Math.round(a*100)/100,inc:addK,g:addK?"income":addG,c:$("#aCat").value.trim()||"Други",n:$("#aNote").value.trim(),d,x:$("#aX").checked?1:0,nb:$("#aNb").checked?1:0};
   const r=editR; $("#mAdd").classList.remove("open"); editR=null;
-  if(r.src==="base"){ const o=BASE.find(b=>b.id===r.id), patch={};
+  if(isBase(r.id)){ const o=BASE.find(b=>b.id===r.id), patch={};
     for(const k in f) if(k==="nb"?(!!f.nb!==!!o.nb):f[k]!==o[k]) patch[k]=f[k];
     if(Object.keys(patch).length) EDITS[r.id]=patch; else delete EDITS[r.id];
     BASEV=null; render(); toast("✏️ Записът е обновен"); await saveEdits(); return; }
@@ -2109,7 +2122,7 @@ async function saveEdit(){
 async function deleteEdit(){
   const btn=$("#addDel"); if(!btn.dataset.sure){ btn.dataset.sure="1"; btn.textContent="Сигурен? Натисни пак"; return; }
   const r=editR; $("#mAdd").classList.remove("open"); editR=null;
-  if(r.src==="base"){ EDITS[r.id]={del:1}; BASEV=null; render(); toast("Записът е изтрит"); await saveEdits(); return; }
+  if(isBase(r.id)){ EDITS[r.id]={del:1}; BASEV=null; render(); toast("Записът е изтрит"); await saveEdits(); return; }
   const loc=findAdded(r.id); if(!loc) return; const [k,i]=loc; ADDED[k].splice(i,1); if(!ADDED[k].length) delete ADDED[k];
   if(r.rec){ const key=r.rec+"|"+r.d.slice(0,7); if(REC.done[key]==="ok"){ delete REC.done[key]; saveRec(); } }
   render(); toast("Записът е изтрит"); await saveMonth(k);
@@ -2578,7 +2591,7 @@ function render(){
   syncTop(); renderPending("pendBox"); renderAutoAlert(); if(storeMode==="sheets") setNote();
   if(S.tab==="ov") renderDashboard(); else if(S.tab==="rp") renderReports(); else if(S.tab==="cp") renderCompare(); else if(S.tab==="rr") renderRecurring(); else if(S.tab==="bg") renderBudget(); else if(S.tab==="ck") renderCheck(); else if(S.tab==="gl"){ renderGoals(); renderLoans(); } else if(S.tab==="au") renderAuto(); else if(S.tab==="hs") renderHistory(); else renderRecords();
 }
-{ const T=todayParts(); S.y=T.y; S.m=T.m; }
+{ const T=todayParts(); S.y=T.y; S.m=T.m; R.y=String(T.y); R.m=String(T.m); }
 initStore();
 }
 </script>
