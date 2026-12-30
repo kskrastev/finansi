@@ -2297,6 +2297,8 @@ function drawImp(){
     </div>
     ${P.guessed?`<p class="note">ℹ️ ${nf0.format(P.guessed)} записа нямат етикет (по-старите години) — категорията им е взета по подкатегорията, както е в другите ти записи.</p>`:""}
     ${P.skipMonths.length?`<p class="note">Месеци, които вече имаш и пропускам: ${P.skipMonths.length>8?`${ymLbl(P.skipMonths[0])} – ${ymLbl(P.skipMonths[P.skipMonths.length-1])} (${P.skipMonths.length} месеца)`:P.skipMonths.map(ymLbl).join(", ")}</p>`:""}
+    ${o.length&&o.length<=80?`<details ${o.length<=40?"open":""} style="margin:6px 0"><summary class="note" style="cursor:pointer">Кои записи ще добавя (${o.length})</summary>${o.slice().reverse().map(r=>`<div class="imfile" style="padding:5px 0"><span class="note" style="width:44px">${r.d.slice(8,10)}.${r.d.slice(5,7)}</span>${dot(r.g)}<span style="flex:1;min-width:0">${esc(r.n||r.c)} <span class="note">· ${esc(r.c)}</span></span><b class="${r.inc?"inc":""}">${r.inc?"+":"−"}${eur(r.a)}</b></div>`).join("")}</details>`:""}
+    ${!IMP.skipMonths&&P.dup?`<p class="note">Пропуснатите дубликати вече ги има в приложението — същата дата и сума.</p>`:""}
     <label class="swl" style="margin:10px 0">Пропускай месеците, които вече имат записи<input type="checkbox" class="sw" id="impSkip" ${IMP.skipMonths?"checked":""}></label>
     <p class="note">Записите отиват в Google Таблицата ти (при много записи — на няколко порции, остави страницата отворена, докато горе пише „☁️ записано“).</p>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" id="impNo">Отказ</button><button class="btn primary" id="impGo" ${o.length?"":"disabled"}>📥 Добави ${nf0.format(o.length)} записа</button></div>`;
@@ -2318,6 +2320,8 @@ $("#fileImp").addEventListener("change",async e=>{
   for(const f of fs){ try{ IMP.files.push({name:f.name,rows:await readWalletFile(f)}); }
     catch(err){ toast(err.message==="format"?`„${f.name}“: трябват колони amount и date (експорт от Wallet)`:`Не успях да прочета „${f.name}“`); } }
   if(!IMP.files.length) return;
+  // whole months are skipped only for a long history file; a single month (e.g. December from Wallet) is checked record by record
+  const ds=IMP.files.flatMap(F=>F.rows.map(r=>r.d)).sort(); IMP.skipMonths=ds.length>0&&(+ds[ds.length-1].slice(0,4)-+ds[0].slice(0,4))>=1&&ds.length>2000;
   drawImp(); $("#mImp").classList.add("open");
 });
 
