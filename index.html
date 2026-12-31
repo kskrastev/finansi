@@ -6,8 +6,8 @@
 <title>Моите финанси</title>
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="app-192.png">
+<link rel="apple-touch-icon" href="app-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Финанси">
@@ -923,7 +923,7 @@ async function initStore(){
     if(rc&&Array.isArray(rc.items)) REC={items:rc.items,done:rc.done||{},dismiss:rc.dismiss||[],seed6:rc.seed6||0,mig7:rc.mig7||0};
     if(t&&t.map) TPLS=t.map; if(ig&&ig.map) IGN=ig.map;
     const go=pj(D.goals), lo=pj(D.loans); if(go&&Array.isArray(go.items)) GOALS={items:go.items}; if(lo&&Array.isArray(lo.items)) LOANS={items:lo.items}; loadAuto(pj(D.auto));
-    storeMode="sheets"; showSetup(false); setSync("ok"); seedRec6().then(migrateCredit);
+    storeMode="sheets"; showSetup(false); setSync("ok"); pinIos(); seedRec6().then(migrateCredit);
     { const T=todayParts(); S.y=T.y; S.m=hasData(T.y,T.m)?T.m:(monthsWithData(T.y).slice(-1)[0]||0); if(!hasData(S.y,0)){ const y=years().find(y=>hasData(y,0)); if(y){S.y=y;S.m=monthsWithData(y).slice(-1)[0];} } S.cal=null; }
     setNote(); if(PREFS.start&&PREFS.start!=="ov") setTab(PREFS.start); else render();
   }catch(e){ storeMode="none"; setSync("off"); showSetup(true,"Няма връзка с Google Таблицата: "+e.message); setNote(); }
@@ -959,6 +959,10 @@ function drawQR(){
   const go=()=>{ box.innerHTML=""; try{ new QRCode(box,{text:link,width:170,height:170,correctLevel:QRCode.CorrectLevel.M}); }catch(e){} };
   if(window.QRCode) go(); else { const sc=document.createElement("script"); sc.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"; sc.onload=go; document.head.appendChild(sc); }
 }
+// iPhone keeps a Home Screen icon's data apart from the browser, so the icon must carry the script address (never the password).
+// Without the manifest iOS saves the current address, including #s=…
+function pinIos(){ if(!/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.standalone||matchMedia("(display-mode: standalone)").matches||!CFG.url) return;
+  const l=document.querySelector('link[rel="manifest"]'); if(l) l.remove(); history.replaceState(null,"",location.pathname+"#s="+encodeURIComponent(CFG.url)); }
 // a link from the QR code carries the script address in #s=…
 (function(){ const m=location.hash.match(/^#s=(.+)$/); if(!m) return;
   try{ const u=decodeURIComponent(m[1]); if(/^https:\/\/script\.google(usercontent)?\.com\//.test(u)) localStorage.setItem("mf_api_url",u); }catch(e){}

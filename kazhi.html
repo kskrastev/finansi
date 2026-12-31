@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Кажи разход</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Кажи разход"><meta name="theme-color" content="#F2542D">
+<link rel="apple-touch-icon" href="say-180.png"><link rel="icon" href="say-192.png">
+<script>
+// opened from its own Home Screen icon → take the script address along and go straight to the microphone
+(function(){ var m=location.hash.match(/^#s=(.+)$/), u="";
+  try{ u=m?decodeURIComponent(m[1]):""; if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)) u=""; if(u) localStorage.setItem("mf_api_url",u); else u=localStorage.getItem("mf_api_url")||""; }catch(e){}
+  window.HAS=!!u;
+  if(navigator.standalone||matchMedia("(display-mode: standalone)").matches){ location.replace("./#say"); return; }
+  if(u) history.replaceState(null,"",location.pathname+"#s="+encodeURIComponent(u)); })();
+</script>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F3F0FB;color:#1B1430;font:17px/1.5 system-ui,-apple-system,sans-serif}
+main{max-width:400px;padding:28px 22px;text-align:center}img{width:132px;height:132px;border-radius:30px;box-shadow:0 18px 40px rgba(224,67,31,.35)}h1{font-size:26px;margin:22px 0 6px}ol{text-align:left;background:#fff;border-radius:22px;padding:20px 20px 20px 42px;margin:20px 0}li{margin:8px 0}a{color:#5A3FD6;font-weight:700}.w{background:#FFE7DE;border-radius:16px;padding:12px 16px}
+@media(prefers-color-scheme:dark){body{background:#15111F;color:#F1EDFA}ol{background:#221C31}a{color:#A89AFF}.w{background:#4A2418}}</style></head>
+<body><main><img src="say-180.png" alt=""><h1>Кажи разход</h1><div>Сложи тази икона на началния екран. Тя отваря направо микрофона.</div>
+<p class="w" id="w" hidden>Първо отвори <a href="./">Моите финанси</a> в този браузър и се свържи, после се върни тук.</p>
+<ol><li>Натисни бутона <b>Споделяне</b> (квадратче със стрелка нагоре).</li><li>Избери <b>Към начален екран</b> (Add to Home Screen).</li><li>Остави <b>Отваряне като уеб приложение</b> включено и натисни <b>Добави</b>.</li></ol>
+<a href="./#say">Отвори микрофона сега</a></main><script>document.getElementById("w").hidden=window.HAS;</script></body></html>
