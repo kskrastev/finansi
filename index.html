@@ -416,6 +416,18 @@ body.anim .clay:hover,body.anim .gt:hover .clay,body.anim .card:hover .row1 .cla
 body.anim .gt:hover{transform:translateY(-5px)}
 body.anim .toast.on{animation:toastin .45s cubic-bezier(.2,1.3,.4,1)}
 body.anim.fx .fab{animation:fabpulse 2.6s ease-out infinite}
+#fabMic{bottom:104px;width:56px;height:56px;right:28px;border-radius:20px;background:linear-gradient(160deg,#8D78F5,#5A3FD6);box-shadow:0 10px 24px rgba(90,63,214,.4),inset 0 3px 0 rgba(255,255,255,.3);animation:none;display:grid;place-items:center}
+#fabMic:hover{transform:scale(1.06)}#fabMic svg,#vMic svg{width:26px;height:26px}
+@media(max-width:600px){#fabMic{right:25px;bottom:100px}}
+#vMic{width:84px;height:84px;border-radius:50%;border:0;display:grid;place-items:center;margin:14px auto 10px;color:#fff;cursor:pointer;background:linear-gradient(160deg,#8D78F5,#5A3FD6);box-shadow:0 12px 28px rgba(90,63,214,.4),inset 0 3px 0 rgba(255,255,255,.3)}
+#vMic svg{width:36px;height:36px}#vMic.on{background:linear-gradient(160deg,#FF8A5B,#F2542D)}body.anim #vMic.on{animation:vpulse 1.3s ease-out infinite}
+@keyframes vpulse{0%{box-shadow:0 0 0 0 rgba(242,84,45,.5)}100%{box-shadow:0 0 0 26px rgba(242,84,45,0)}}
+#vHint{text-align:center;margin:0 auto 12px;max-width:440px}#vSaid{text-align:center;font-weight:700;font-size:17px;margin:4px 0 10px;overflow-wrap:anywhere}
+.vcard{display:flex;align-items:center;gap:12px;background:var(--surface-2);border-radius:18px;padding:12px 14px;margin-bottom:8px}.vamt{font:800 19px Unbounded,Manrope,sans-serif;white-space:nowrap}
+.vcard .btn{padding:6px 10px}@media(max-width:420px){.vamt{font-size:16px}.vcard{gap:8px;padding:10px}}
+.vq{font:700 17px Manrope,sans-serif;text-align:center;margin:12px 0 10px}.vopts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}
+.vopts .chip{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:10px 16px;font:600 14px Manrope,sans-serif;cursor:pointer}.vopts .chip:hover{border-color:var(--s1)}
+#vForm{display:flex;gap:8px;margin-top:6px}#vForm input{flex:1;min-width:0;font-size:16px}
 body.anim.fx .sparkle{animation:twinkle 2.2s ease-in-out infinite}
 body.anim.fx .blob{animation:drift 12s ease-in-out infinite}
 body.anim.fx .bobbing{animation:bob 3s ease-in-out infinite}
@@ -703,6 +715,7 @@ th{position:static;text-transform:none;letter-spacing:0}*{min-width:0}.lx-sec>.c
 </div>
 
 <button class="fab" id="fab" title="Нов запис (клавиш N)">＋</button>
+<button class="fab" id="fabMic" title="Кажи разход" aria-label="Кажи разход"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
 
 <div class="modal" id="mAdd" role="dialog" aria-modal="true">
   <div class="sheet">
@@ -749,6 +762,14 @@ th{position:static;text-transform:none;letter-spacing:0}*{min-width:0}.lx-sec>.c
 </div>
 <div class="modal" id="mImp" role="dialog" aria-modal="true" aria-labelledby="impTitle">
   <div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h2 id="impTitle" style="margin:0">📥 Импорт от Wallet</h2><button class="btn" id="impX" aria-label="Затвори">✕</button></div><div id="impBody"></div></div>
+</div>
+<div class="modal" id="mVoice" role="dialog" aria-modal="true" aria-labelledby="vTitle">
+  <div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h2 id="vTitle" style="margin:0">🎙️ Кажи какво да запиша</h2><button class="btn" id="vX" aria-label="Затвори">✕</button></div>
+    <button type="button" id="vMic" aria-label="Говори"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <p class="note" id="vHint" aria-live="polite"></p><div id="vSaid"></div><div id="vCards"></div><div id="vAsk"></div>
+    <form id="vForm"><input class="inp" id="vTxt" autocomplete="off" placeholder="или го напиши тук" aria-label="Текст на разхода"><button class="btn" type="submit">Готово</button></form>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap"><label class="note" style="display:flex;gap:6px;align-items:center;margin-right:auto;cursor:pointer"><input type="checkbox" id="vSay"> 🔊 Питай ме на глас</label><button type="button" class="btn hidden" id="vClear">Откажи</button><button type="button" class="btn primary hidden" id="vSave">✓ Запиши</button></div>
+  </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -1771,10 +1792,6 @@ async function migrateCredit(){
 }
 async function seedRec6(){
   if(REC.seed6) return;
-  const U=["ЧЕЗ (Кр. Поляна 118)","ЧЕЗ (Зайчар 124)","Топлофикация (Кр. Поляна 118)","Топлофикация (Зайчар 124)","Интернет+ТВ (Зайчар 124)","Вода (Кр. Поляна 118)","Вода (Зайчар 124)","GSM - Прототип","Вход такса (Кр. Поляна 118)","Вход такса (Зайчар 124)"];
-  const L=U.map(c=>({g:"util",c,day:15})).concat([{g:"smoke",c:"Цигари",day:1},{g:"credit",c:"Кредит",day:10},{g:"pocket",c:"Джобни",day:1},{g:"car",c:"Автомобил",day:1}]);
-  const have=new Set(REC.items.map(t=>t.g+"|"+t.c)), T=todayParts(), st=T.m===12?`${T.y+1}-01`:`${T.y}-${pad(T.m+1)}`;
-  L.forEach((o,i)=>{ if(have.has(o.g+"|"+o.c)) return; REC.items.push({id:"t"+Date.now().toString(36)+i,a:0,inc:0,g:o.g,c:o.c,n:"",day:o.day,start:st,on:true}); });
   REC.seed6=1; await saveRec(); render();
 }
 async function addTemplate(o,doneNow){
@@ -2715,6 +2732,229 @@ function render(){
   if(S.tab==="ov") renderDashboard(); else if(S.tab==="rp") renderReports(); else if(S.tab==="cp") renderCompare(); else if(S.tab==="rr") renderRecurring(); else if(S.tab==="bg") renderBudget(); else if(S.tab==="ck") renderCheck(); else if(S.tab==="gl"){ renderGoals(); renderLoans(); } else if(S.tab==="au") renderAuto(); else if(S.tab==="hs") renderHistory(); else renderRecords();
 }
 { const T=todayParts(); S.y=T.y; S.m=T.m; R.p=perCur(); }
+/* ---------- ГЛАСОВО ВЪВЕЖДАНЕ ---------- */
+// "платих 18 евро ток" → record. Understands amounts (digits or words), dates, shops, stations; asks for what is missing.
+// Note: \b does not work with Cyrillic, so every text is padded with spaces and matched as " word".
+const VN={"нула":0,"един":1,"една":1,"едно":1,"два":2,"две":2,"три":3,"четири":4,"пет":5,"шест":6,"седем":7,"осем":8,"девет":9,"десет":10,
+ "единайсет":11,"дванайсет":12,"тринайсет":13,"четиринайсет":14,"петнайсет":15,"шестнайсет":16,"седемнайсет":17,"осемнайсет":18,"деветнайсет":19,
+ "двайсет":20,"трийсет":30,"четирийсет":40,"петдесет":50,"шейсет":60,"шестдесет":60,"седемдесет":70,"осемдесет":80,"деветдесет":90,
+ "сто":100,"двеста":200,"триста":300,"четиристотин":400,"петстотин":500,"шестстотин":600,"седемстотин":700,"осемстотин":800,"деветстотин":900,"хиляда":1000};
+const vnum=w=>{ let k=w.replace(/надесет$/,"найсет").replace(/^двадесет$/,"двайсет").replace(/^тридесет$/,"трийсет").replace(/^четиридесет$/,"четирийсет"); if(/(найсе|йсе|десе)$/.test(k)) k+="т"; return Object.prototype.hasOwnProperty.call(VN,k)?VN[k]:null; };
+function vWords(s){ // number words → digits; adds only downwards (двайсет и пет = 25, but пет и петдесет stays "5 и 50")
+  const t=s.trim().split(/\s+/), out=[]; let i=0;
+  while(i<t.length){ let v=vnum(t[i]); if(v===null){ out.push(t[i++]); continue; }
+    let sum=v, last=v; i++;
+    for(;;){ let j=i; if(t[j]==="и") j++;
+      if(t[j]==="хиляди"&&j===i){ sum*=1000; last=1000; i++; continue; }
+      const n=t[j]===undefined?null:vnum(t[j]); if(n===null||n===0) break;
+      const mag=last>=1000?1000:last>=100?100:last>=20?10:1; if(!(n<mag)) break; sum+=n; last=n; i=j+1; }
+    out.push(String(sum)); }
+  return " "+out.join(" ")+" "; }
+const vNorm=s=>vWords(String(s).toLowerCase().replace(/€/g," евро ").replace(/(\d)[.,](?=\d)/g,"$1§").replace(/[^a-zа-я0-9§]+/g," ").replace(/§/g,".").replace(/(\d)([a-zа-я])/g,"$1 $2").replace(/([а-яa-z])(\d)/g,"$1 $2"));
+const VCUR="(?:евро|еврото|евра|euro|eur|лева|лв|лев)";
+// dates: returns {d,t} – the text without the date words
+function vDate(t){
+  const T=todayParts(), now=new Date(T.y,T.m-1,T.d,12), back=n=>{ const d=new Date(now); d.setDate(d.getDate()-n); return isoD(d); }; let m;
+  if(m=t.match(/ (завчера|онзи ден|оня ден) /)) return {d:back(2),t:t.replace(m[0]," ")};
+  if(m=t.match(/ вчера /)) return {d:back(1),t:t.replace(m[0]," ")};
+  if(m=t.match(/ днес /)) return {d:T.s,t:t.replace(m[0]," ")};
+  if(m=t.match(/ (?:на )?(\d{1,2})(?: (?:ми|ти|ви|ри|и))? (януари|февруари|март|април|май|юни|юли|август|септември|октомври|ноември|декември)(?: (20\d\d))? /)){
+    const mo=MONTHS.findIndex(x=>x.toLowerCase()===m[2])+1; let y=m[3]?+m[3]:T.y; if(!m[3]&&`${y}-${pad(mo)}-${pad(+m[1])}`>T.s) y--;
+    if(+m[1]>=1&&+m[1]<=dim(y,mo)) return {d:`${y}-${pad(mo)}-${pad(+m[1])}`,t:t.replace(m[0]," ")}; }
+  if(m=t.match(/ на (\d{1,2}) (?:ми|ти|ви|ри|то) /)){ const dd=+m[1]; let y=T.y, mo=T.m; if(dd>T.d){ mo--; if(!mo){ mo=12; y--; } }
+    if(dd>=1&&dd<=dim(y,mo)) return {d:`${y}-${pad(mo)}-${pad(dd)}`,t:t.replace(m[0]," ")}; }
+  const w=["неделя","понеделник","вторник","сряда","четвъртък","петък","събота"];
+  if(m=t.match(/ (?:в|във|миналия|миналата) (понеделник|вторник|сряда|четвъртък|петък|събота|неделя) /)){ let n=(now.getDay()-w.indexOf(m[1])+7)%7; if(/минал/.test(m[0])&&!n) n=7; return {d:back(n),t:t.replace(m[0]," ")}; }
+  return {d:"",t}; }
+// all amounts said with a currency: [{a,bgn,i,len}]
+function vAmts(t){
+  const out=[], re=new RegExp(`(?: (\\d{1,3}) (\\d{3})| (\\d+(?:\\.\\d{1,2})?)(?: (?:и |цяло и )?(\\d{2}))?) ${VCUR}(?= )(?: (?:и )?(\\d{1,2}) (?:цента|цент|стотинки|ст)(?= )| и (\\d{2})(?= )(?! ${VCUR} ))?| (\\d{1,2}) (?:цента|цент|стотинки)(?= )`,"g");
+  let m; while(m=re.exec(t)){ let a;
+    if(m[7]) a=+m[7]/100; else if(m[1]) a=+(m[1]+m[2]); else { a=+m[3]; if(m[4]&&!/\./.test(m[3])) a+=+m[4]/100; }
+    if(!m[7]){ const c=m[5]||m[6]; if(c) a+=+c/100; }
+    out.push({a:Math.round(a*100)/100,bgn:/ (лева|лв|лев|стотинки)/.test(m[0]),i:m.index,len:m[0].length}); }
+  return out; }
+function vPlain(t){ // no currency said: "за 20", otherwise the last number
+  let m=t.match(/ за (\d+(?:\.\d{1,2})?)(?: и (\d{2}))? /)||t.match(/ (\d+(?:\.\d{1,2})?) и (\d{2}) /); if(m) return {a:+m[1]+(m[2]&&!/\./.test(m[1])?+m[2]/100:0),s:m[0]};
+  const all=[...t.matchAll(/ (\d+(?:\.\d{1,2})?)(?= )/g)]; if(!all.length) return null; const l=all[all.length-1]; return {a:+l[1],s:l[0]+" "}; }
+const VBR=[[/ (омв|omv|о м в) /,"ОМВ"],[/ (шел|shell) /,"Shell"],[/ (лукойл|lukoil) /,"Лукойл"],[/ (ромпетрол|rompetrol) /,"Ромпетрол"],[/ (петрол|petrol) /,"Петрол"],[/ (еко|eko) /,"ЕКО"],[/ (газпром|gazprom) /,"Газпром"],[/ (круиз) /,"Круиз"]];
+const VSH=[[/ (лидл|lidl|лидъл) /,"Lidl"],[/ (била|билла|billa) /,"Billa"],[/ (кам|kam) /,"КАМ"],[/ (кауфланд|kaufland) /,"Kaufland"],[/ (фантастико|fantastico) /,"Фантастико"],[/ (т маркет|t market) /,"T Market"],[/ (метро кеш|metro cash)/,"Метро"],[/ пиротска /,"пиротска"],[/ петков /,"Пазар Д. Петков"],[/ (женския|женски) пазар /,"Женски пазар"],[/ (славекс) /,"Славекс"]];
+const vHit=(L,t)=>{ const r=L.find(x=>x[0].test(t)); return r?r[1]:""; };
+// home addresses come from the notes of the user's own bills, e.g. "Ток (Улица 12)" – nothing personal in this public file
+function vAddrs(){ const m={}; const add=x=>{ const k=(String(x||"").match(/\(([^()]*[а-яa-z][^()]*\d+)\)/i)||[])[1]; if(k){ const n=k.trim().replace(/([а-яa-z])(\d)/gi,"$1 $2"); m[n]=(m[n]||0)+1; } };
+  allRowsAll().forEach(r=>{ if(r.g==="util"){ add(r.n); add(r.c); } }); REC.items.forEach(t=>{ if(t.g==="util"){ add(t.n); add(t.c); } }); return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).slice(0,4); }
+const vKey=a=>a.toLowerCase().split(/[^а-яa-z0-9]+/).filter(w=>/^[а-яa-z]{4,}$/.test(w)).map(w=>w.slice(0,4));
+const vAddr=t=>vAddrs().find(a=>vKey(a).some(k=>t.includes(" "+k)))||"";
+// [test, group, sub-category patterns in order of preference, fallback name, note ("" = what was said)]
+const VR=[
+ [/ (банкова такса|банкови такси|такса банка|такса на банката) /,"home",[/^такси$/i],"Такси","такса банка"],
+ [/ (ипотека|ипотеката|ипотечен|вноска по кредит\S*|вноска кредит|вноската по кредит\S*) /,"credit",[/ипотека/i],"Ипотека","Ипотека"],
+ [/ (цигари|цигарите|кутия цигари|стек|стека|iqos|айкос) /,"smoke",[/цигари/i],"цигари","цигари"],
+ [/ (зъболекар\S*|зъб|зъби) /,"health",[/зъбол/i],"Зъболекар",""],
+ [/ (изследван\S*|лаборатория|цибалаб|кръвни) /,"health",[/изслед/i],"Изследвания",""],
+ [/ (аптека|аптеката|лекарств\S*|хапчета) /,"health",[/аптека/i],"Аптека",""],
+ [/ (лекар|лекаря|доктор|доктора|преглед при|болница\S*|рехабилитация) /,"health",[/лекар/i],"Лекар",""],
+ [/ (паркинг|паркиране|паркинга|синя зона|зелена зона) /,"car",[/паркир/i,/обществен/i],"Паркиране","Паркинг"],
+ [/ (винетк\S*|гуми|гумите|каско|гражданска|автомивка|технически преглед|сервиз\S*|смяна на масло) /,"car",[/обслужв/i,/поддръжка на прев/i],"Обслужване",""],
+ [/ (трамва\S*|метро|метрото|автобус\S*|градски транспорт|карта за транспорт|такси|таксито) /,"car",[/обществен транспорт/i],"Обществен транспорт",""],
+ [/ (училищ\S*|учебни\S*|тетрадк\S*|стола|стол такса) /,"alex",[/училище/i],"училище",""],
+ [/ (шах|шаха|шахмат|шахматен|джудо|турнир\S*) /,"alex",[/^други$/i],"други",""],
+ [/ алекс (дрехи|обувки|яке|панталон\S*|маратонки) | (дрехи|обувки|яке|панталон\S*|маратонки) (за |на )?алекс /,"alex",[/дрехи/i],"дрехи и обувки",""],
+ [/ (обяд|обяда|закуска|закуски) /,"food",[/обяд/i],"обяд офис/закуска",""],
+ [/ (дюнер\S*|пица|пици|бургер\S*|китайско|китайски|макдоналдс|kfc) /,"food",[/бърза вечеря/i,/вечеря/i],"Бърза вечеря (дюнер, пица, китайски)",""],
+ [/ (вечеря|ресторант\S*|хепи|happy|бурата|burrata|суши|механа) /,"food",[/^вечеря/i,/вечеря/i],"Вечеря, излизания, бар, ресторант",""],
+ [/ (кафе|кафета|кафето|бар|бира|бири) /,"food",[/бар, кафе/i,/кафе/i],"Бар, кафе",""],
+ [/ (минерална|газирана|бутилк\S*) /,"food",[/магазини/i],"Хранителни магазини",""],
+ [/ (семки|хляб|месо|плодове|зеленчуци|мляко|сирене|картофи|туршия|храна) /,"food",[/магазини/i],"Хранителни магазини",""],
+ [/ (дрогерия|дрогерията|лили|lilly|шампоан|козметика) /,"supplies",[/дрогерия/i],"Дрогерия, аптека",""],
+ [/ (консуматив\S*|препарат\S*|баухаус|практикер|железария|джъмбо|бриколаж|крушк\S*) /,"supplies",[/домашни/i],"Домашни потреби/консумативи",""],
+ [/ (маникюр|козметик\S*|фризьор\S*|подстригване) /,"pocket",[/уелнес/i],"Уелнес, красота",""],
+ [/ (футбол|футбола|джобни) /,"pocket",[/хобита/i],"Хобита",""],
+ [/ застраховка (живот|злополука) /,"pocket",[/застрахов/i],"Застраховки",""],
+ [/ (chatgpt|чат gpt|claude|клод|youtube|ютуб|apple|епъл|microsoft|netflix|нетфликс|icloud) /,"other",[/софтуер/i],"Софтуер, приложения, игри",""],
+ [/ (temu|тему|емаг|emag|amazon|амазон) /,"other",[/пазаруване/i],"Пазаруване",""],
+ [/ (подарък|подаръци|рожден ден|букет) /,"other",[/житейски/i,/подаръ/i],"Житейски събития",""],
+ [/ (дрехи|обувки|яке|маратонки|риза|панталон\S*) /,"other",[/дрехи/i],"Дрехи и обувки",""],
+ [/ (тото|лотария) /,"other",[/лотария/i],"Лотария, хазарт","Тото"],
+ [/ алекс /,"alex",[/^други$/i],"други",""]
+];
+const vCat=(g,res,fb)=>{ const c=catsFor(g).concat(tplFor(g)); for(const re of res){ const x=c.find(v=>re.test(v)); if(x) return x; } return fb; };
+const VFILL=/^(вкарай|ми|запиши|запишете|добави|сложи|похарчих|похарчен|похарчени|похарчил|похарчила|платих|платил|платила|платено|дадох|дал|дала|купих|купил|купила|взех|взел|заредих|заредил|получих|приход|разход|пазарувах|съм|сме|си|се|за|на|от|в|във|с|със|и|беше|струваше|струва|общо|около|точно|евро|еврото|евра|euro|eur|лева|лв|лев|цента|цент|стотинки|моля|аз|днес|извънреден|извънредно|извънреден|извън|семейния|бюджет|бюджета|бюджетa|не|е|\d+(\.\d+)?)$/;
+const vLeft=t=>{ const w=t.trim().split(/\s+/).filter(x=>x&&!VFILL.test(x)).join(" "); return w?w[0].toUpperCase()+w.slice(1):""; };
+// unknown word: how were similar notes filed in the last two years?
+function vLearn(note){
+  const ws=note.toLowerCase().split(/\s+/).filter(w=>w.length>=4); if(!ws.length) return null;
+  const lim=new Date(); lim.setFullYear(lim.getFullYear()-2); const L=isoD(lim), m={};
+  for(const r of allRowsAll()){ if(r.inc||r.d<L||!r.n) continue; const n=" "+r.n.toLowerCase(); let h=0; for(const w of ws) if(n.includes(" "+w.slice(0,Math.max(4,w.length-1)))) h++; if(h){ const k=r.g+"|"+r.c; m[k]=(m[k]||0)+h; } }
+  const b=Object.entries(m).sort((a,b)=>b[1]-a[1])[0]; if(!b) return null; const i=b[0].indexOf("|"); return {g:b[0].slice(0,i),c:b[0].slice(i+1)}; }
+function vClassify(it,t){
+  const left=vLeft(t);
+  if(/ (заплата|заплатата) /.test(t)||/ (получих|приход|върнаха ми|възстановиха) /.test(t)){
+    it.inc=1; it.g="income"; const sal=/ заплат/.test(t), vou=/ ваучер/.test(t);
+    it.c=sal?(/ (втора|две|2) /.test(t)?vCat("income",[/^заплата 2$/i],"Заплата 2"):(catsFor("income").find(x=>/заплат/i.test(x)&&!/заплата 2/i.test(x))||"Заплата")):vou?vCat("income",[/ваучер|чекове/i],"Ваучери"):vCat("income",[/възстановяв/i,/друг/i],"Други"); it.n=left; return; }
+  const br=vHit(VBR,t), fuel=/ (заредих|заредил|зареждане|гориво|горивото|бензин|дизел|нафта|газ|бензиностанция\S*) /.test(t);
+  if(br&&/ кафе/.test(t)&&!fuel){ it.g="car"; it.c=vCat("car",[/кафе бензин/i],"кафе бензиностанция"); it.n=br; return; }
+  if(br||fuel){ it.g="car"; it.c=vCat("car",[/^гориво$/i,/гориво/i],"Гориво"); it.n=br; if(!br) it.ask="station"; return; }
+  const ad=vAddr(t), ut=/ (ток|тока|чез|електричество\S*|електрохолд) /.test(t)?"Ток":/ (топлофикация|парно|парното|топлото) /.test(t)?"Топлофикация":/ (софийска вода|водата|вода) /.test(t)&&!/ (минерална|газирана|бутилк\S*) /.test(t)?"Вода":/ (вход|входа|входна) /.test(t)&&/ (такс\S*|входа|вход) /.test(t)&&!/ извън /.test(t)?"Вход такса":/ (интернет|интернета|телевизия\S*|кабелна) /.test(t)?"Интернет+ТВ":/ (телефон|телефона|gsm|джиесем) /.test(t)?"Телефон":"";
+  const sh=vHit(VSH,t);
+  if(ut&&!sh){ it.g="util"; it.ut=ut; it.c=/Ток|Топло|Вода/.test(ut)?vCat("util",[/енергия/i],"Енергия, комунални"):vCat("util",[/услуги/i],"Услуги"); it.n=ut==="Телефон"?(vTop("util",null,40).find(n=>/телефон|gsm/i.test(n))||ut):ut;
+    if(ut!=="Телефон"){ const a2=ad||(ut==="Интернет+ТВ"?((vTop("util",null,40).find(n=>/интернет/i.test(n)&&/\(/.test(n))||"").match(/\((.+?)\)/)||["",""])[1].replace(/([а-я])(\d)/gi,"$1 $2"):""); if(a2){ it.n=`${ut} (${a2})`; it.ad=a2; } else it.ask="addr"; } return; }
+  if(sh){ it.g="food"; it.c=vCat("food",[/магазини/i],"Хранителни магазини"); it.n=sh; return; }
+  if(/ (пазар|пазара|пазарувах|пазаруване|покупки|супермаркет\S*|магазин|магазина) /.test(t)){ it.g="food"; it.c=vCat("food",[/магазини/i],"Хранителни магазини"); const l=left.replace(/(^|\s)(пазар|пазара|пазаруване|покупки|магазин|магазина|супермаркет\S*)(?=\s|$)/gi,"").trim(); it.n=l?l[0].toUpperCase()+l.slice(1):""; if(!l) it.ask="shop"; return; }
+  const r=VR.find(x=>x[0].test(t));
+  if(r){ it.g=r[1]; it.c=vCat(r[1],r[2],r[3]); it.n=r[4]||left; return; }
+  it.n=left; const h=left&&vLearn(left); if(h&&GROUPS[h.g]){ it.g=h.g; it.c=h.c; it.guess=1; }
+}
+function vParse(raw){
+  let {d,t}=vDate(vNorm(raw)); const T=todayParts();
+  for(const a of vAddrs()){ const no=(a.match(/\d+$/)||[""])[0]; for(const k of vKey(a)) t=t.replace(new RegExp(` (${k}[а-яa-z]*) (?:номер )?${no}(?= )`,"g")," $1"); }
+  t=t.replace(/ (трамвай|автобус|тролей|линия) \d{1,3}(?= )/g," $1");
+  const nb=/ (извън (семейния )?бюджет\S*|не е от (семейния )?бюджет\S*) /.test(t)?1:0, x=/ извънред\S* /.test(t)?1:0;
+  const mk1=(a,bgn,s)=>{ const it={a:bgn?Math.round(a/BGN_EUR*100)/100:a,bgn:bgn?a:0,inc:0,g:"",c:"",n:"",d:d||T.s,nb,x,ask:""}; vClassify(it,(" "+s+" ").replace(/\s+/g," ")); return it; };
+  const am=vAmts(t);
+  if(am.length>1){ // several expenses in one sentence
+    const first=!vLeft(t.slice(0,am[0].i)+" "), out=[];
+    am.forEach((m,i)=>{ const s=first?t.slice(m.i+m.len,i+1<am.length?am[i+1].i:t.length):t.slice(i?am[i-1].i+am[i-1].len:0,m.i); out.push(mk1(m.a,m.bgn,s+(i===0&&first?" "+t.slice(0,m.i):""))); });
+    return out; }
+  if(am.length) return [mk1(am[0].a,am[0].bgn,t.slice(0,am[0].i)+" "+t.slice(am[0].i+am[0].len))];
+  const p=vPlain(t); return [mk1(p?p.a:0,false,p?t.replace(p.s," "):t)];
+}
+/* dialog */
+const VX={items:[],q:null,rec:null,on:false,say:true}; try{ VX.say=localStorage.getItem("mf_voice_say")!=="0"; }catch(e){}
+const VSR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function vNext(){ // the next thing that is missing
+  for(const it of VX.items){
+    if(!(it.a>0)) return {it,k:"amt",t:it.n||it.c?`Колко евро${it.n?" за „"+it.n+"“":""}?`:"Колко евро?"};
+    if(!it.g) return {it,k:"grp",t:`В коя категория да запиша ${it.n?"„"+it.n+"“":eur(it.a)}?`};
+    if(!it.c) return {it,k:"cat",t:"Коя подкатегория?"};
+    if(it.ask==="station") return {it,k:"station",t:"Коя бензиностанция да запиша?"};
+    if(it.ask==="addr") return {it,k:"addr",t:`${it.ut} — за кой адрес?`};
+    if(it.ask==="shop") return {it,k:"shop",t:"От кой магазин?"}; }
+  return null; }
+function vTop(g,re,max){ const m={}, lim=isoD(new Date(Date.now()-730*864e5)); for(const r of allRowsAll()) if(!r.inc&&r.g===g&&r.d>=lim&&r.n&&(!re||re.test(r.c))){ const k=r.n.trim(); if(k.length<24) m[k]=(m[k]||0)+1; } return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,max).map(x=>x[0]); }
+function vOpts(q){
+  if(q.k==="station") return VBR.slice(0,6).map(x=>x[1]).concat("Без бележка");
+  if(q.k==="addr") return vAddrs();
+  if(q.k==="shop"){ const L=["Lidl","Billa","КАМ","пиротска"]; vTop("food",/магазини/i,8).forEach(n=>{ if(!L.some(x=>x.toLowerCase()===n.toLowerCase())&&!/^била$/i.test(n)) L.push(n); }); return L.slice(0,8).concat("Без бележка"); }
+  if(q.k==="cat") return tplFor(q.it.g).slice(0,12);
+  if(q.k==="grp") return EXP_KEYS.map(short); return []; }
+function vAnswer(raw){
+  const q=VX.q, it=q.it, t=vNorm(raw), skip=/ (без|пропусни|не знам|няма значение|не помня|никоя|никой) /.test(t);
+  if(q.k==="amt"){ const m=vAmts(t)[0], p=m?{a:m.a}:vPlain(t); if(p&&p.a>0){ it.a=m&&m.bgn?Math.round(p.a/BGN_EUR*100)/100:p.a; if(m&&m.bgn) it.bgn=p.a; } else return vMsg("Не чух сума. Кажи например „двайсет евро“."); }
+  else if(q.k==="station"){ it.n=skip?"":vHit(VBR,t)||vLeft(t)||it.n; it.ask=""; }
+  else if(q.k==="shop"){ it.n=skip?"":vHit(VSH,t)||raw.trim().replace(/[.!?]+$/,""); it.ask=""; }
+  else if(q.k==="addr"){ const a=vAddr(t); if(!a) return vMsg("Не познах адреса. Избери го от бутоните."); it.ad=a; it.n=`${it.ut} (${a})`; it.ask=""; }
+  else if(q.k==="grp"){ const g=EXP_KEYS.find(k=>t.includes(" "+short(k).toLowerCase().slice(0,Math.max(4,short(k).length-1))));
+    if(g){ it.g=g; it.c=""; } else { const o={inc:0,g:"",c:"",n:"",ask:""}; vClassify(o,t); if(!o.g) return vMsg("Не познах категорията. Избери я от бутоните."); it.g=o.g; it.c=o.c; if(!it.n) it.n=o.n; } }
+  else if(q.k==="cat"){ const L=tplFor(it.g), w=t.trim(); it.c=L.find(c=>c.toLowerCase()===raw.trim().toLowerCase())||L.find(c=>w.length>2&&(" "+c.toLowerCase()).includes(" "+w.slice(0,Math.max(3,w.length-1))))||""; if(!it.c) return vMsg("Няма такава подкатегория. Избери от бутоните."); }
+  vStep(); }
+function vMsg(m){ $("#vHint").textContent=m; vSpeak(m); }
+function vHeard(raw){
+  raw=String(raw||"").trim(); if(!raw) return; $("#vTxt").value=""; const t=vNorm(raw);
+  if(VX.items.length&&VX.q===null){ if(/^ (да|запиши|запиши го|запиши ги|добре|ок|окей|потвърди|вярно|става|да запиши) $/.test(t)) return vSave();
+    if(/^ (не|отказ|откажи|изтрий|грешка|спри) $/.test(t)) return vReset(); }
+  if(VX.items.length&&VX.q){ if(/^ (отказ|откажи|спри) $/.test(t)) return vReset(); $("#vSaid").textContent="„"+raw+"“"; return vAnswer(raw); }
+  $("#vSaid").textContent="„"+raw+"“"; VX.items=vParse(raw); vStep(); }
+function vReset(){ VX.items=[]; VX.q=null; $("#vSaid").textContent=""; vDraw(); }
+function vStep(){ VX.q=vNext(); vDraw(); if(VX.q) vSpeak(VX.q.t,true); else vSpeak(VX.items.length>1?`${VX.items.length} записа. Да ги запиша ли?`:`${vSayAmt(VX.items[0].a)}, ${VX.items[0].n||VX.items[0].c}. Да запиша ли?`,true); }
+const vSayAmt=a=>{ const c=Math.round(a*100), e=Math.floor(c/100), s=c%100; return `${e} евро${s?` и ${s} цента`:""}`; };
+function vDayLbl(d){ const T=todayParts(); if(d===T.s) return "днес"; const y=new Date(T.y,T.m-1,T.d-1,12); return d===isoD(y)?"вчера":`${d.slice(8,10)}.${d.slice(5,7)}.${d.slice(0,4)}`; }
+function vDraw(){
+  const q=VX.q;
+  $("#vCards").innerHTML=VX.items.map((it,i)=>`<div class="vcard">${it.g?dot(it.g):'<span style="font-size:24px">❔</span>'}<div style="flex:1;min-width:0"><b>${it.g?esc(short(it.g)):"Категория?"}${it.c?` <span class="note">› ${esc(it.c)}</span>`:""}</b><div class="note">${it.n?`📝 ${esc(it.n)} · `:""}📅 ${vDayLbl(it.d)}${it.bgn?` · от ${nf2.format(it.bgn)} лв`:""}${it.nb?" · 🏢 извън бюджета":""}${it.x?" · ⚡ извънреден":""}${it.guess?" · категорията е по предишни записи":""}</div></div><b class="vamt ${it.inc?"inc":""}">${it.a>0?(it.inc?"+":"−")+eur(it.a):"? €"}</b><button type="button" class="btn" data-ved="${i}" aria-label="Поправи" title="Поправи">✏️</button></div>`).join("");
+  $("#vAsk").innerHTML=q?`<div class="vq">${esc(q.t)}</div><div class="vopts">${vOpts(q).map(o=>`<button type="button" class="chip" data-vo="${esc(o)}">${esc(o)}</button>`).join("")}</div>`:"";
+  $("#vHint").textContent=VX.items.length?(q?"Кажи отговора, напиши го или избери.":"Провери и натисни „Запиши“ или кажи „да“."):"Например: „платих 18 евро ток“, „заредих 26 евро ОМВ“, „вчера пазар Лидл 43 и 20“.";
+  const ok=VX.items.length&&!q; $("#vSave").classList.toggle("hidden",!ok); $("#vSave").textContent=VX.items.length>1?`✓ Запиши ${VX.items.length} записа`:"✓ Запиши"; $("#vClear").classList.toggle("hidden",!VX.items.length);
+  $("#vAsk").querySelectorAll("[data-vo]").forEach(b=>b.onclick=()=>{ vStop(); vAnswerPick(b.dataset.vo); });
+  $("#vCards").querySelectorAll("[data-ved]").forEach(b=>b.onclick=()=>vEdit(+b.dataset.ved)); }
+function vAnswerPick(o){ const q=VX.q, it=q.it, none=o==="Без бележка";
+  if(q.k==="station"||q.k==="shop"){ it.n=none?"":o; it.ask=""; return vStep(); }
+  if(q.k==="grp"){ it.g=EXP_KEYS.find(k=>short(k)===o)||"other"; it.c=""; return vStep(); }
+  if(q.k==="cat"){ it.c=o; return vStep(); } vAnswer(o); }
+function vEdit(i){ const it=VX.items[i]; VX.items.splice(i,1); vStop(); const rest=VX.items.length; if(!rest) vClose(); else { VX.q=vNext(); vDraw(); $("#mVoice").classList.remove("open"); toast(`Останалите ${rest} те чакат в 🎙️`); }
+  addK=it.inc; if(it.g&&!it.inc) addG=it.g; openAdd(false,{g:it.inc?addG:(it.g||addG),inc:it.inc,a:it.a||0,n:it.n,d:it.d}); if(!(it.a>0)) $("#aAmt").value=""; if(it.c){ $("#aCat").value=it.c; drawTpl(); } $("#aX").checked=!!it.x; $("#aNb").checked=!!it.nb; }
+// a paid bill also ticks off the matching repeating record for that month, so it is not asked for again
+function vTick(r,it){ const ym=r.d.slice(0,7); const typ={"Ток":/чез|ток/i,"Топлофикация":/топлоф/i,"Вода":/вода/i,"Вход такса":/вход/i,"Интернет+ТВ":/интернет/i,"Телефон":/gsm|телефон/i}[it.ut];
+  const t=REC.items.find(t=>{ if(!t.on||t.start>ym||REC.done[t.id+"|"+ym]) return false; const s=t.c+" "+(t.n||"");
+    if(it.ut) return t.g==="util"&&typ.test(s)&&(!it.ad||s.includes(it.ad.split(" ").pop())); return r.g==="credit"&&t.g==="credit"&&/кредит|ипотек/i.test(s); });
+  if(!t) return ""; REC.done[t.id+"|"+ym]="ok"; r.rec=t.id; return t.n||t.c; }
+async function vSave(){
+  if(!VX.items.length||VX.q) return; const its=VX.items, ticks=[]; VX.items=[];
+  for(const it of its){ const d=withTime(it.d), k="m"+d.slice(0,7); const r=mk({id:"u"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),d,a:it.a,inc:it.inc,g:it.g,c:it.c,n:it.n||"",x:it.x,nb:it.nb,src:"user"});
+    const tk=vTick(r,it); if(tk) ticks.push(tk); (ADDED[k]=ADDED[k]||[]).push(r); }
+  vStop(); vClose(); render(); confetti(false);
+  toast(its.length>1?`✅ Записани ${its.length}: ${eur(its.reduce((s,i)=>s+i.a,0))}`:`✅ Записано: ${eur(its[0].a)} · ${its[0].n||its[0].c}`+(ticks.length?" · отметнато в Повтарящи се":""));
+  scheduleSync(); if(ticks.length) await saveRec(); setNote(); }
+function vSpeak(t,listen){
+  const go=()=>{ if(listen&&VX.auto&&$("#mVoice").classList.contains("open")) vListen(); };
+  const S1=window.speechSynthesis, v=S1&&S1.getVoices().find(x=>/^bg/i.test(x.lang)); if(!VX.say||!v||!VX.auto) return go();
+  try{ S1.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="bg-BG"; u.voice=v; u.onend=go; S1.speak(u); }catch(e){ go(); } }
+function vStop(){ if(VX.rec){ const r=VX.rec; VX.rec=null; r.onend=r.onresult=r.onerror=null; try{ r.abort(); }catch(e){} } VX.on=false; $("#vMic").classList.remove("on"); $("#vMic").setAttribute("aria-label","Говори"); try{ speechSynthesis.cancel(); }catch(e){} }
+const vKbd=()=>{ $("#vHint").textContent="Гласът тук не работи направо. Натисни полето долу и после 🎤 на клавиатурата на телефона, кажи го и натисни „Готово“."; $("#vTxt").focus(); };
+function vListen(){
+  if(VX.on) return; if(!VSR){ vKbd(); return; }
+  const r=new VSR(); let txt="", bad=""; r.lang="bg-BG"; r.interimResults=true; r.continuous=false; r.maxAlternatives=1;
+  r.onresult=e=>{ txt=[...e.results].map(x=>x[0].transcript).join(" "); $("#vTxt").value=txt; };
+  r.onerror=e=>{ bad=e.error; };
+  r.onend=()=>{ VX.rec=null; VX.on=false; $("#vMic").classList.remove("on"); $("#vMic").setAttribute("aria-label","Говори");
+    if(txt.trim()) return vHeard(txt);
+    if(bad==="not-allowed"||bad==="service-not-allowed"){ VX.auto=false; if(navigator.standalone||bad==="service-not-allowed") return vKbd(); $("#vHint").textContent="Микрофонът не е разрешен. Разреши го за този сайт от настройките на браузъра или напиши текста долу."; }
+    else if(bad==="network") $("#vHint").textContent="Няма връзка с разпознаването на глас. Провери интернета или напиши текста долу.";
+    else if(bad==="language-not-supported"||bad==="audio-capture") vKbd();
+    else if(bad!=="aborted") $("#vHint").textContent="Не чух нищо. Натисни микрофона и опитай пак."; };
+  try{ r.start(); VX.rec=r; VX.on=true; $("#vMic").classList.add("on"); $("#vMic").setAttribute("aria-label","Спри"); $("#vHint").textContent="Слушам те…"; }catch(e){ $("#vHint").textContent="Натисни микрофона, за да говориш."; } }
+function vOpen(listen){ $("#mAdd").classList.remove("open"); $("#mVoice").classList.add("open"); VX.auto=true; vDraw(); $("#vSay").checked=VX.say; if(listen) vListen(); }
+function vClose(){ vStop(); $("#mVoice").classList.remove("open"); if(!VX.items.length) vReset(); }
+$("#fabMic").onclick=()=>vOpen(!VX.items.length||!!VX.q); $("#vX").onclick=vClose; $("#mVoice").addEventListener("click",e=>{ if(e.target.id==="mVoice") vClose(); });
+$("#vMic").onclick=()=>{ if(VX.on){ try{ VX.rec.stop(); }catch(e){} } else { try{ speechSynthesis.cancel(); }catch(e){} VX.auto=true; vListen(); } };
+$("#vForm").addEventListener("submit",e=>{ e.preventDefault(); const t=$("#vTxt").value; vStop(); VX.auto=false; vHeard(t); });
+$("#vSave").onclick=vSave; $("#vClear").onclick=()=>{ vStop(); vReset(); };
+$("#vSay").onchange=e=>{ VX.say=e.target.checked; try{ localStorage.setItem("mf_voice_say",VX.say?"1":"0"); }catch(x){} if(!VX.say) try{ speechSynthesis.cancel(); }catch(x){} };
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("#mVoice").classList.contains("open")) vClose(); });
+// link from a phone shortcut: …/#say opens the microphone, …/#say=текст fills in the text (never saves by itself)
+function vHash(){ const m=location.hash.match(/^#say(?:=(.*))?$/); if(!m) return; history.replaceState(null,"",location.pathname+location.search); let t=""; try{ t=decodeURIComponent((m[1]||"").replace(/\+/g," ")).slice(0,300); }catch(e){}
+  let n=0; const w=setInterval(()=>{ if(storeMode==="sheets"){ clearInterval(w); vReset(); vOpen(!t); if(t){ VX.auto=false; vHeard(t); } } else if(++n>60) clearInterval(w); },250); }
+window.addEventListener("hashchange",vHash); vHash();
 initStore();
 }
 </script>
